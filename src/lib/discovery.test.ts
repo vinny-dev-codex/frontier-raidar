@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { discoverYouTube, iso8601DurationToSeconds, rankDiscoveredEntries } from "./discovery";
-import { SOURCES } from "./sources";
+import Parser from "rss-parser";
+import { discoverRss, discoverYouTube, iso8601DurationToSeconds, rankDiscoveredEntries } from "./discovery";
+import { getSource, SOURCES } from "./sources";
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("YouTube discovery", () => {
@@ -37,6 +39,37 @@ describe("YouTube discovery", () => {
     expect(iso8601DurationToSeconds("PT12M5S")).toBe(725);
     expect(iso8601DurationToSeconds("PT2H")).toBe(7200);
   });
+
+  it("discovers only publisher-owned entries from a configured show playlist", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "test-key");
+    const source = getSource("speaking-of-psychology")!;
+    const fetchMock = vi.fn(async (input: string | URL) => {
+      const url = new URL(input);
+      if (url.pathname.endsWith("/playlistItems")) {
+        expect(url.searchParams.get("playlistId")).toBe(source.discovery.youtubePlaylistId);
+        return Response.json({ items: [
+          { contentDetails: { videoId: "official" }, snippet: { title: "On learning", videoOwnerChannelId: source.discovery.youtubeChannelId } },
+          { contentDetails: { videoId: "third-party" }, snippet: { title: "Other video", videoOwnerChannelId: "other" } },
+        ] });
+      }
+      expect(url.pathname.endsWith("/videos")).toBe(true);
+      expect(url.searchParams.get("id")).toBe("official");
+      return Response.json({ items: [] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(discoverYouTube(source, 2)).resolves.toMatchObject([{ externalId: "official" }]);
+  });
+});
+
+it("uses RSS to discover recent official articles and ignores links on other domains", async () => {
+  vi.spyOn(Parser.prototype, "parseURL").mockResolvedValue({ items: [
+    { title: "Older report", link: "https://www.producttalk.org/older/", isoDate: "2026-01-01" },
+    { title: "External article", link: "https://example.org/external", isoDate: "2026-11-15" },
+    { title: "Newer report", link: "https://www.producttalk.org/newer/?utm_source=rss", isoDate: "2026-11-10" },
+  ] });
+  await expect(discoverRss(getSource("product-talk")!, 1)).resolves.toMatchObject([{
+    title: "Newer report", platform: "Official Website", externalId: "https://www.producttalk.org/newer",
+  }]);
 });
 
 describe("source entry ranking", () => {

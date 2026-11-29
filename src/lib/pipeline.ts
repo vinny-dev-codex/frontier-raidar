@@ -8,6 +8,7 @@ export async function buildKnowledgeDraft(input: {
   sourceName: string;
   sourceKind: TranscriptKind;
   segments: TranscriptSegment[];
+  editorialScreening?: boolean;
 }) {
   if (input.segments.length === 0) throw new Error("A verified transcript is required.");
   const evidenceSegments = compactTranscriptSegments(input.segments);
@@ -15,12 +16,13 @@ export async function buildKnowledgeDraft(input: {
   const extraction = result.extraction;
   let claims;
   try {
-    claims = extraction.claims.map((claim) => ({
+    const extractedClaims = input.sourceKind === "OS" ? extraction.claims.slice(0, 5) : extraction.claims;
+    claims = extractedClaims.map((claim) => ({
       id: claim.id,
       titleZh: claim.titleZh,
       informationType: claim.informationType,
       assessmentZh: claim.assessmentZh,
-      evidence: materializeEvidence(claim.evidence, evidenceSegments, input.sourceKind),
+      evidence: materializeEvidence(input.sourceKind === "OS" ? claim.evidence.slice(0, 1) : claim.evidence, evidenceSegments, input.sourceKind, { articleExcerpts: input.sourceKind === "OS" }),
     }));
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown evidence validation error";

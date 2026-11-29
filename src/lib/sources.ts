@@ -153,6 +153,24 @@ const entries: SourceEntry[] = [
     homepage: "https://www.youtube.com/channel/UCmC01dEB_LBMTYhSLPs1CWw", discovery: { youtubeChannelId: "UCmC01dEB_LBMTYhSLPs1CWw" },
     collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "仅使用可验证原文，个人方法不能泛化为普遍结论。",
   },
+  {
+    id: "speaking-of-psychology", name: "APA · Speaking of Psychology", category: "心理学与学习科学", kinds: ["video", "podcast"], priority: 31,
+    homepage: "https://www.apa.org/news/podcasts/speaking-of-psychology",
+    discovery: { youtubeChannelId: "UC1yk0FVuAQctI6yjRlqc1Eg", youtubePlaylistId: "PLxf85IzktYWK9aVxz9DhebQ5Y8hCIV27y" },
+    collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "只跟踪 APA 的 Speaking of Psychology 官方节目列表，优先学习、注意力、判断与行为研究，使用已有字幕。",
+  },
+  {
+    id: "product-talk", name: "Product Talk", category: "产品验证与用户研究", kinds: ["article", "video"], priority: 32,
+    homepage: "https://www.producttalk.org/",
+    discovery: { rss: "https://www.producttalk.org/rss/", rssOfficialPages: true, youtubeChannelId: "UCOeQvCDAioiHfcbYnyO99MQ" },
+    collectionOrder: ["rss", "youtube"], publicationPolicy: "standard", transcriptNotes: "优先用 RSS 发现有公开正文的案例，重点筛访谈、假设测试和产品实验；视频只使用已有字幕。",
+  },
+  {
+    id: "reuters-institute", name: "Reuters Institute for the Study of Journalism", category: "媒体、平台与社会信任", kinds: ["article", "video"], priority: 33,
+    homepage: "https://reutersinstitute.politics.ox.ac.uk/",
+    discovery: { rss: "https://reutersinstitute.politics.ox.ac.uk/rss.xml", rssOfficialPages: true, youtubeChannelId: "UC3unDTYFa3QD1-e-dyzBHyQ" },
+    collectionOrder: ["rss", "youtube"], publicationPolicy: "standard", transcriptNotes: "优先正式研究、调查方法与跨地区比较，注明样本、范围与结论边界；视频只使用已有字幕。",
+  },
 ];
 
 export const SOURCES: SourceDefinition[] = entries.toSorted((a, b) => a.priority - b.priority).map((entry) => ({

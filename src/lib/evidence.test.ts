@@ -25,6 +25,17 @@ describe("evidence materialization", () => {
     )).toThrow(/missing transcript segment/);
   });
 
+  it("keeps a short verbatim article excerpt with its paragraph locator", () => {
+    const [evidence] = materializeEvidence(
+      [{ id: "P01", relation: "PRIMARY", segmentIds: ["p1"], anchorText: "a concrete result emerged from iteration" }],
+      [{ id: "p1", paragraph: 7, text: "In testing, a concrete result emerged from iteration on the prototype." }],
+      "OS",
+      { articleExcerpts: true },
+    );
+    expect(evidence.quote).toBe("a concrete result emerged from");
+    expect(evidence.locator).toBe("§07");
+  });
+
   it("sorts evidence chronologically and marks omitted transcript segments", () => {
     const extended = [...transcript, { id: "s3", text: "An omitted sentence.", startMs: 5000, endMs: 7000, speaker: "G1" }, { id: "s4", text: "A later exact sentence.", startMs: 7000, endMs: 9000, speaker: "G1" }];
     const [evidence] = materializeEvidence(

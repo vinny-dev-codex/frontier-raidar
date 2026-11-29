@@ -1,16 +1,16 @@
-import { fetchOfficialArticle } from "./article";
-import { ModelResponseError } from "./deepseek";
+import { loadOfficialArticle, officialArticleKey } from "./article";
+import { EditorialSkip, ModelResponseError } from "./deepseek";
 import { discoverSource, type DiscoveredEntry } from "./discovery";
 import { getPrivateEnv } from "./env";
 import { buildKnowledgeDraft, createSearchDocuments } from "./pipeline";
 import { createEnglishLocalization } from "./localization";
 import { createSearchEmbeddings } from "./qwen";
-import { SOURCES } from "./sources";
+import { getSource, SOURCES } from "./sources";
 import { createServiceSupabaseClient } from "./supabase";
 import { fetchTranscriptTemporarily, fetchYouTubeCaptionsTemporarily } from "./transcript";
 import { translateEvidenceBatchToChinese } from "./translation";
 import type { ContentKind, Evidence, SourceDefinition, TranscriptSegment, TranscriptSource } from "./types";
-import { dailyCardLimit, startOfSydneyDay } from "./workflow-policy";
+import { dailyCardLimit, startOfSydneyDay, WORKFLOW_POLICY } from "./workflow-policy";
 
 type Candidate = {
   entry: DiscoveredEntry;
@@ -76,6 +76,7 @@ async function canProcessToday(database: NonNullable<ReturnType<typeof createSer
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
     .eq("status", "succeeded")
+    .not("item_id", "is", null)
     .gte("updated_at", startOfDay.toISOString());
   if (error) throw error;
   return { allowed: (count ?? 0) < dailyLimit, completedToday: count ?? 0, dailyLimit };
@@ -112,21 +113,27 @@ async function prepareCandidate(entry: DiscoveredEntry, source: SourceDefinition
   }
 
   if (entry.platform === "Official Website" && source.kinds.includes("article")) {
-    const segments = await fetchOfficialArticle(entry.canonicalUrl, source.homepage);
-    if (segments.length === 0) return undefined;
+    const article = await loadOfficialArticle(entry.canonicalUrl, source.homepage);
+    if (!article.canonicalUrl || !article.title || article.segments.length === 0) return undefined;
     return {
-      entry,
+      entry: {
+        ...entry,
+        externalId: officialArticleKey(new URL(article.canonicalUrl)),
+        title: article.title,
+        canonicalUrl: article.canonicalUrl,
+        publishedAt: article.publishedAt ?? entry.publishedAt,
+      },
       source,
       kind: "article",
       transcriptSource: {
         kind: "OS",
         label: `${source.name} official article body`,
         platform: "Official Website",
-        url: entry.canonicalUrl,
+        url: article.canonicalUrl,
         hasTimestamps: false,
         verified: true,
       },
-      segments,
+      segments: article.segments,
     };
   }
 
@@ -150,12 +157,14 @@ async function isAlreadyHandled(
 
   const { data: attempt, error: attemptError } = await database
     .from("processing_attempts")
-    .select("status")
+    .select("status,item_id")
     .eq("user_id", userId)
     .eq("source_id", entry.sourceId)
     .eq("external_id", entry.externalId)
     .maybeSingle();
   if (attemptError) throw attemptError;
+  // A successful review with no published item is an editorial skip.
+  if (attempt?.status === "succeeded" && attempt.item_id === null) return true;
   return attempt?.status === "failed" && process.env.FORCE_RETRY !== "true";
 }
 
@@ -200,8 +209,31 @@ async function processCandidate(
   try {
     let draft: Awaited<ReturnType<typeof buildKnowledgeDraft>>;
     try {
-      draft = await buildKnowledgeDraft({ title: entry.title, sourceName: source.name, sourceKind: transcriptSource.kind, segments });
+      draft = await buildKnowledgeDraft({
+        title: entry.title,
+        sourceName: source.name,
+        sourceKind: transcriptSource.kind,
+        segments,
+        editorialScreening: true,
+      });
     } catch (error) {
+      if (error instanceof EditorialSkip) {
+        await recordUsage({
+          provider: "deepseek",
+          model: error.model,
+          operation: "editorial_screening",
+          status: "succeeded",
+          promptTokens: error.usage.promptTokens,
+          completionTokens: error.usage.completionTokens,
+          totalTokens: error.usage.totalTokens,
+        });
+        const { error: skipError } = await database
+          .from("processing_attempts")
+          .update({ item_id: null, status: "succeeded", updated_at: new Date().toISOString() })
+          .eq("id", attempt.id);
+        if (skipError) throw skipError;
+        return undefined;
+      }
       const usage = error instanceof ModelResponseError ? error.usage : undefined;
       await recordUsage({
         provider: "deepseek",
@@ -493,6 +525,36 @@ async function processCandidate(
   }
 }
 
+export async function publishOfficialSourceArticle(sourceId: string, articleUrl: string) {
+  const source = getSource(sourceId);
+  if (!source?.enabled || !source.kinds.includes("article")) throw new Error("Choose an enabled article source.");
+  const database = createServiceSupabaseClient();
+  if (!database) throw new Error("Supabase service credentials are not configured.");
+  const userId = await resolveOwnerId(database);
+  const requestedUrl = new URL(articleUrl);
+  const candidate = await prepareCandidate({
+    externalId: officialArticleKey(requestedUrl),
+    sourceId,
+    title: "",
+    canonicalUrl: requestedUrl.href,
+    platform: "Official Website",
+    transcriptUrls: [],
+  }, source);
+  if (!candidate) throw new Error("The publisher did not provide a public article body.");
+
+  const { data: existingItem, error } = await database.from("knowledge_items")
+    .select("id, title, status").eq("user_id", userId).eq("source_id", sourceId)
+    .eq("external_id", candidate.entry.externalId).maybeSingle();
+  if (error) throw error;
+  if (existingItem?.status === "ready") return { itemId: existingItem.id, title: existingItem.title, status: "already_published" };
+  if (await isAlreadyHandled(database, userId, candidate.entry)) throw new Error("This article was previously reviewed or requires manual retry.");
+  const quota = await canProcessToday(database, userId);
+  if (!quota.allowed) throw new Error("The daily card limit has already been reached.");
+  const result = await processCandidate(database, userId, candidate);
+  if (!result) throw new Error("The article did not pass editorial screening.");
+  return result;
+}
+
 export async function runDailyAutomation() {
   const database = createServiceSupabaseClient();
   if (!database) throw new Error("Supabase service credentials are not configured.");
@@ -512,24 +574,32 @@ export async function runDailyAutomation() {
     .map((result) => failureMessage(result.reason));
   const remaining = quota.dailyLimit - quota.completedToday;
   const processed = [];
+  let editorialReviews = 0;
+  let editorialSkips = 0;
   let modelResponseFailures = 0;
   const fulfilled = discovery.filter((result): result is PromiseFulfilledResult<{ source: SourceDefinition; entries: DiscoveredEntry[] }> => result.status === "fulfilled");
   const largestSourceBatch = Math.max(0, ...fulfilled.map((result) => result.value.entries.length));
 
-  // One entry per source in each round keeps a daily batch diverse instead of
-  // consuming five consecutive entries from the first source in the list.
-  for (let entryIndex = 0; entryIndex < largestSourceBatch; entryIndex += 1) {
+  // Consider one entry per source in each round, in the established source order.
+  scan: for (let entryIndex = 0; entryIndex < largestSourceBatch; entryIndex += 1) {
     for (const result of fulfilled) {
+      if (editorialReviews >= WORKFLOW_POLICY.maximumEditorialReviewsPerRun) break scan;
       const entry = result.value.entries[entryIndex];
       if (!entry) continue;
       if (await isAlreadyHandled(database, userId, entry)) continue;
       try {
         const candidate = await prepareCandidate(entry, result.value.source);
         if (!candidate) continue;
+        if (candidate.entry.externalId !== entry.externalId && await isAlreadyHandled(database, userId, candidate.entry)) continue;
+        editorialReviews += 1;
         const item = await processCandidate(database, userId, candidate);
+        if (!item) {
+          editorialSkips += 1;
+          continue;
+        }
         processed.push(item);
         if (processed.length >= remaining) {
-          return { ok: true, status: "processed", items: processed, ...quota, discoveryFailures: failures };
+          return { ok: true, status: "processed", items: processed, editorialSkips, ...quota, discoveryFailures: failures };
         }
       } catch (error) {
         failures.push(`${entry.sourceId}: ${failureMessage(error)}`);
@@ -543,6 +613,7 @@ export async function runDailyAutomation() {
               ok: true,
               status: processed.length > 0 ? "processed_with_model_failures" : "model_response_deferred",
               items: processed,
+              editorialSkips,
               ...quota,
               discoveryFailures: failures,
             };
@@ -557,8 +628,9 @@ export async function runDailyAutomation() {
 
   return {
     ok: true,
-    status: processed.length > 0 ? "processed" : "no_eligible_verified_source",
+    status: processed.length > 0 ? "processed" : editorialSkips > 0 ? "no_editorial_match" : "no_eligible_verified_source",
     items: processed,
+    editorialSkips,
     ...quota,
     discoveryFailures: failures,
   };

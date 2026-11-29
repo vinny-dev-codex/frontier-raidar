@@ -4,6 +4,7 @@ type EvidenceSelection = {
   id: string;
   relation: Evidence["relation"];
   segmentIds: string[];
+  anchorText?: string;
 };
 
 function formatTimestamp(milliseconds?: number) {
@@ -29,10 +30,25 @@ function locatorFor(segments: TranscriptSegment[]) {
   return "unlocated";
 }
 
+function articleExcerpt(segments: TranscriptSegment[], selection: EvidenceSelection) {
+  const anchor = selection.anchorText?.trim();
+  if (anchor && anchor.split(/\s+/).length >= 5) {
+    for (const segment of segments) {
+      const start = segment.text.indexOf(anchor);
+      if (start >= 0) {
+        const quote = segment.text.slice(start).match(/^\S+(?:\s+\S+){4}/)?.[0];
+        if (quote) return { quote, locator: locatorFor([segment]) };
+      }
+    }
+  }
+  throw new Error(`Article evidence ${selection.id} needs an exact quotation from one paragraph.`);
+}
+
 export function materializeEvidence(
   selections: EvidenceSelection[],
   transcript: TranscriptSegment[],
   sourceKind: TranscriptKind,
+  options?: { articleExcerpts: boolean },
 ) {
   const byId = new Map(transcript.map((segment, index) => [segment.id, { segment, index }]));
 
@@ -43,18 +59,18 @@ export function materializeEvidence(
     }
     const exactEntries = (selected as { segment: TranscriptSegment; index: number }[]).toSorted((left, right) => left.index - right.index);
     const exactSegments = exactEntries.map((entry) => entry.segment);
-    const quote = exactEntries.reduce((text, entry, index) => {
+    const quote = options?.articleExcerpts ? "" : exactEntries.reduce((text, entry, index) => {
       if (index === 0) return entry.segment.text.trim();
       const separator = entry.index === exactEntries[index - 1].index + 1 ? " " : " […] ";
       return `${text}${separator}${entry.segment.text.trim()}`;
     }, "");
+    const passage = options?.articleExcerpts ? articleExcerpt(exactSegments, selection) : { quote, locator: locatorFor(exactSegments) };
     return {
       id: selection.id,
       relation: selection.relation,
-      locator: locatorFor(exactSegments),
+      ...passage,
       speaker: exactSegments[0]?.speaker ?? "U",
       sourceKind,
-      quote,
     } satisfies Evidence;
   });
 }

@@ -4,14 +4,20 @@ import { createServiceSupabaseClient } from "../src/lib/supabase";
 async function main() {
   const database = createServiceSupabaseClient();
   if (!database) throw new Error("Supabase service credentials are not configured.");
+  const requestedIds = new Set(process.argv.slice(2));
+  const fullSync = requestedIds.size === 0;
+  const selected = fullSync ? SOURCES : SOURCES.filter((source) => requestedIds.has(source.id));
+  if (!fullSync && selected.length !== requestedIds.size) throw new Error("Unknown source ID.");
 
-  const { error: disableError } = await database
-    .from("sources")
-    .update({ enabled: false, priority: null })
-    .neq("id", "");
-  if (disableError) throw disableError;
+  if (fullSync) {
+    const { error: disableError } = await database
+      .from("sources")
+      .update({ enabled: false, priority: null })
+      .neq("id", "");
+    if (disableError) throw disableError;
+  }
 
-  const rows = SOURCES.map((source) => ({
+  const rows = selected.map((source) => ({
     id: source.id,
     name: source.name,
     category: source.category,
@@ -24,6 +30,10 @@ async function main() {
   }));
   const { error: upsertError } = await database.from("sources").upsert(rows, { onConflict: "id" });
   if (upsertError) throw upsertError;
+  if (!fullSync) {
+    console.log(JSON.stringify({ ok: true, addedOrUpdated: rows.map(({ id }) => id) }));
+    return;
+  }
 
   const { error: releaseError } = await database
     .from("knowledge_items")

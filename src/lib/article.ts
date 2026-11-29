@@ -19,15 +19,38 @@ export function extractArticleSegments(html: string): TranscriptSegment[] {
     }));
 }
 
-export async function fetchOfficialArticle(url: string, officialHomepage: string) {
+export function officialArticleKey(url: URL) {
+  return `${url.origin}${url.pathname.replace(/\/$/, "")}`;
+}
+
+export async function loadOfficialArticle(url: string, officialHomepage: string) {
   const articleUrl = new URL(url);
   const officialUrl = new URL(officialHomepage);
-  if (articleUrl.hostname !== officialUrl.hostname) {
+  if (articleUrl.origin !== officialUrl.origin || articleUrl.username || articleUrl.password) {
     throw new Error("Article URL is not on the configured official publisher domain.");
   }
   const response = await fetch(articleUrl, {
     headers: { "User-Agent": "FrontierRadar/0.1 (+personal knowledge reader)" },
+    signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) throw new Error(`Official article fetch failed with ${response.status}.`);
-  return extractArticleSegments(await response.text());
+  const finalUrl = new URL(response.url);
+  if (finalUrl.origin !== officialUrl.origin) {
+    throw new Error("Official article fetch failed: publisher redirected outside the configured domain.");
+  }
+  const html = await response.text();
+  const $ = cheerio.load(html);
+  if ($('meta[property="article:content_tier"]').attr("content")?.toLowerCase() === "locked"
+    || $("article .gh-post-upgrade-cta").length > 0) {
+    return { segments: [] };
+  }
+  const declaredCanonical = URL.parse($('link[rel="canonical"]').attr("href") ?? "", finalUrl);
+  const canonicalUrl = declaredCanonical?.origin === officialUrl.origin ? declaredCanonical : finalUrl;
+  const published = $('meta[property="article:published_time"]').attr("content") ?? $("article time[datetime]").first().attr("datetime");
+  return {
+    title: ($('meta[property="og:title"]').attr("content") ?? $("h1").first().text()).trim(),
+    canonicalUrl: canonicalUrl.href,
+    publishedAt: published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : undefined,
+    segments: extractArticleSegments(html),
+  };
 }

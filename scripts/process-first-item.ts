@@ -58,6 +58,7 @@ async function main() {
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
     .eq("status", "succeeded")
+    .not("item_id", "is", null)
     .gte("updated_at", startOfDay.toISOString());
   if (usageCountError) throw usageCountError;
   if ((processedToday ?? 0) >= dailyLimit) {

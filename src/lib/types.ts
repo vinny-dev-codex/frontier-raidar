@@ -148,7 +148,9 @@ export type SourceDefinition = {
   discovery: {
     website?: string;
     rss?: string;
+    rssOfficialPages?: boolean;
     youtubeChannelId: string;
+    youtubePlaylistId?: string;
     applePodcasts?: string;
     spotify?: string;
   };

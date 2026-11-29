@@ -1,4 +1,5 @@
 import Parser from "rss-parser";
+import { officialArticleKey } from "./article";
 import { getPrivateEnv } from "./env";
 import type { SourceDefinition } from "./types";
 
@@ -26,6 +27,7 @@ type FeedItem = {
 };
 
 const parser = new Parser<Record<string, never>, FeedItem>({
+  timeout: 15_000,
   customFields: { item: [["podcast:transcript", "podcast:transcript", { keepArray: true }]] },
 });
 
@@ -57,8 +59,26 @@ function collectTranscriptUrls(value: unknown): string[] {
 export async function discoverRss(source: SourceDefinition, limit = 20) {
   if (!source.discovery.rss) return [];
   const feed = await parser.parseURL(source.discovery.rss);
-  return feed.items.slice(0, limit).flatMap((item) => {
+  const officialOrigin = new URL(source.homepage).origin;
+  const items = source.discovery.rssOfficialPages
+    ? feed.items.toSorted((left, right) => (Date.parse(right.isoDate ?? right.pubDate ?? "") || 0) - (Date.parse(left.isoDate ?? left.pubDate ?? "") || 0))
+    : feed.items;
+  return items.flatMap<DiscoveredEntry>((item) => {
     if (!item.title || !item.link) return [];
+    if (source.discovery.rssOfficialPages) {
+      const url = URL.parse(item.link);
+      if (!url || url.origin !== officialOrigin || url.username || url.password) return [];
+      return [{
+        externalId: officialArticleKey(url),
+        sourceId: source.id,
+        title: item.title.trim(),
+        canonicalUrl: url.href,
+        publishedAt: item.isoDate ?? item.pubDate,
+        description: item.contentSnippet,
+        platform: "Official Website",
+        transcriptUrls: [],
+      }];
+    }
     return [{
       externalId: item.guid ?? item.link,
       sourceId: source.id,
@@ -70,14 +90,14 @@ export async function discoverRss(source: SourceDefinition, limit = 20) {
       platform: "Podcast RSS" as const,
       transcriptUrls: collectTranscriptUrls(item["podcast:transcript"]),
     }];
-  });
+  }).slice(0, limit);
 }
 
 export function rankDiscoveredEntries(entries: DiscoveredEntry[]) {
   const rank = (entry: DiscoveredEntry) => {
     if (entry.transcriptUrls.length > 0) return 0;
-    if (entry.platform === "YouTube") return 1;
-    if (entry.platform === "Official Website") return 2;
+    if (entry.platform === "Official Website") return 1;
+    if (entry.platform === "YouTube") return 2;
     return 3;
   };
   return entries.toSorted((left, right) => rank(left) - rank(right));
@@ -119,11 +139,15 @@ export async function discoverYouTube(source: SourceDefinition, limit = 20) {
     if (!response.ok) throw new Error(`YouTube ${path} failed with ${response.status}.`);
     return response.json();
   };
-  const detail = await call("channels", { part: "contentDetails", id: source.discovery.youtubeChannelId }) as { items?: { contentDetails?: { relatedPlaylists?: { uploads?: string } } }[] };
-  const uploads = detail.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
-  if (!uploads) return [];
-  const payload = await call("playlistItems", { part: "snippet,contentDetails", playlistId: uploads, maxResults: String(limit) }) as { items?: { contentDetails?: { videoId?: string; videoPublishedAt?: string }; snippet?: { title?: string; description?: string; publishedAt?: string } }[] };
-  const videoIds = (payload.items ?? []).flatMap((item) => item.contentDetails?.videoId ? [item.contentDetails.videoId] : []);
+  let playlist = source.discovery.youtubePlaylistId;
+  if (!playlist) {
+    const detail = await call("channels", { part: "contentDetails", id: source.discovery.youtubeChannelId }) as { items?: { contentDetails?: { relatedPlaylists?: { uploads?: string } } }[] };
+    playlist = detail.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+  }
+  if (!playlist) return [];
+  const payload = await call("playlistItems", { part: "snippet,contentDetails", playlistId: playlist, maxResults: String(limit) }) as { items?: { contentDetails?: { videoId?: string; videoPublishedAt?: string }; snippet?: { title?: string; description?: string; publishedAt?: string; videoOwnerChannelId?: string } }[] };
+  const items = (payload.items ?? []).filter((item) => !source.discovery.youtubePlaylistId || item.snippet?.videoOwnerChannelId === source.discovery.youtubeChannelId);
+  const videoIds = items.flatMap((item) => item.contentDetails?.videoId ? [item.contentDetails.videoId] : []);
   const durations = new Map<string, number>();
   if (videoIds.length > 0) {
     const details = await call("videos", { part: "contentDetails", id: videoIds.join(",") }) as { items?: { id?: string; contentDetails?: { duration?: string } }[] };
@@ -132,7 +156,7 @@ export async function discoverYouTube(source: SourceDefinition, limit = 20) {
       if (video.id && seconds !== undefined) durations.set(video.id, seconds);
     }
   }
-  return (payload.items ?? []).flatMap((item) => {
+  return items.flatMap((item) => {
     const videoId = item.contentDetails?.videoId;
     const title = item.snippet?.title?.trim();
     if (!videoId || !title) return [];

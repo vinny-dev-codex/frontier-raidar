@@ -14,6 +14,7 @@
     "automation:check": "node --env-file-if-exists=.env.local --import tsx scripts/check-automation-env.ts",
     "supabase:check": "node --env-file-if-exists=.env.local --import tsx scripts/check-supabase-connectivity.ts",
     "automate": "node --env-file-if-exists=.env.local --import tsx scripts/automate.ts",
+    "article:publish": "node --env-file-if-exists=.env.local --import tsx scripts/publish-source-article.ts",
     "process:first": "node --env-file-if-exists=.env.local --import tsx scripts/process-first-item.ts",
     "keepalive": "node --env-file-if-exists=.env.local --import tsx scripts/keepalive.ts",
     "rewrite:home-depot-visuals": "node --env-file-if-exists=.env.local --import tsx scripts/rewrite-home-depot-visuals.ts",
