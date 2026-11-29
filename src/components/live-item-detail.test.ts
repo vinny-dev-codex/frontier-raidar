@@ -17,7 +17,7 @@ afterEach(() => {
 it.each([
   ["zh", "为什么值得读", "AI 摘要", "原文阅读理由", "第二条分析"],
   ["en", "Why Read This", "AI Summary", "The main reason to read", "Additional analysis"],
-] as const)("puts one reading reason before the summary in %s", async (locale, reasonHeading, summaryHeading, reason, more) => {
+] as const)("opens with the summary and keeps analysis together in %s", async (locale, reasonHeading, summaryHeading, reason, more) => {
   const item = DEMO_ITEMS[0];
   vi.mocked(loadLiveItems).mockResolvedValue([{
     ...item,
@@ -33,9 +33,9 @@ it.each([
   setReadingLanguage(locale);
   render(createElement(LiveItemDetail, { id: item.id }));
 
-  await screen.findByRole("heading", { name: reasonHeading });
-  expect(screen.getAllByRole("heading", { level: 2 }).slice(0, 2).map((heading) => heading.textContent))
-    .toEqual([reasonHeading, summaryHeading]);
-  expect(screen.getByText(reason)).toBeTruthy();
+  await screen.findByRole("heading", { name: summaryHeading });
+  expect(screen.getAllByRole("heading", { level: 2 })[0].textContent).toBe(summaryHeading);
+  expect(screen.queryByRole("heading", { name: reasonHeading })).toBeNull();
+  expect(screen.getByText(reason).closest("ol")).toBeTruthy();
   expect(screen.getByText(more).closest("ol")).toBeTruthy();
 });

@@ -62,13 +62,14 @@ describe("YouTube discovery", () => {
 });
 
 it("uses RSS to discover recent official articles and ignores links on other domains", async () => {
+  const source = getSource("reuters-institute")!;
   vi.spyOn(Parser.prototype, "parseURL").mockResolvedValue({ items: [
-    { title: "Older report", link: "https://www.producttalk.org/older/", isoDate: "2026-01-01" },
+    { title: "Older report", link: new URL("older/", source.homepage).href, isoDate: "2026-01-01" },
     { title: "External article", link: "https://example.org/external", isoDate: "2026-11-15" },
-    { title: "Newer report", link: "https://www.producttalk.org/newer/?utm_source=rss", isoDate: "2026-11-10" },
+    { title: "Newer report", link: new URL("newer/?utm_source=rss", source.homepage).href, isoDate: "2026-11-10" },
   ] });
-  await expect(discoverRss(getSource("product-talk")!, 1)).resolves.toMatchObject([{
-    title: "Newer report", platform: "Official Website", externalId: "https://www.producttalk.org/newer",
+  await expect(discoverRss(source, 1)).resolves.toMatchObject([{
+    title: "Newer report", platform: "Official Website", externalId: new URL("newer", source.homepage).href,
   }]);
 });
 

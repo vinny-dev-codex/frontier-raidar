@@ -1,6 +1,6 @@
 # Frontier Radar
 
-面向个人学习的低成本前沿信息库。它从 33 个正式来源发现文章、访谈和播客，并根据选题规则和可验证原文生成阅读理由、摘要、论点、证据、分析和图表。
+面向个人学习的低成本前沿信息库。它从 32 个正式来源发现文章、访谈和播客，并根据选题规则和可验证原文生成摘要、论点、证据、分析和图表。
 
 ## 当前状态
 
@@ -9,7 +9,7 @@
 - 已完成 Today、Library、Detail、Sources、Settings 五个页面和 PWA 外壳。
 - 未配置密钥时使用明确标记的本地演示模式，能够搜索、筛选、收藏、标记已读、导出阅读状态。
 - 每条知识卡片提供关键论点、英文证据、中文分析、中文可视化结构和原始资源的一键链接。
-- 每个来源都绑定了唯一的官方 YouTube 频道 ID。新增的 APA 来源限定为 Speaking of Psychology 官方播放列表；Product Talk 和 Reuters Institute 通过 RSS 发现官网正文，也可使用官方频道已有字幕。
+- 每个来源都绑定了唯一的官方 YouTube 频道 ID。APA 来源限定为 Speaking of Psychology 官方播放列表。Reuters Institute 通过 RSS 发现官网正文，也可使用官方频道已有字幕。
 - Huberman Lab 位列第 2 优先级；Huberman Lab 与 Wayde AI 均按标准流程直接发布，不设置额外数据门禁。Alex Hormozi 位列第 4；Acquired 已下调到第 30。
 - 首页「一键翻译英文」使用已缓存的英文内容，语言选择在首页、知识库和详情页之间保留；缺失英文缓存的卡片会标注并回退到中文。
 - 已实现跨平台匹配评分、证据片段校验、DeepSeek 提取接口和 Qwen 768 维嵌入接口。
@@ -125,4 +125,4 @@ npm run discover
 
 前十名依次为：Hidden Brain、Huberman Lab、Lenny's Podcast、Alex Hormozi、Dwarkesh Patel、Stanford GSB、Y Combinator、No Priors、Harvard Business Review、Dan Koe。Brain Inspired、Lex Fridman、erin meryl mcgurk 分列第 11–13；Freakonomics Radio Network、Radiolab、Stanford HAI、Google DeepMind、Acquired 分列第 26–30。其余来源继续按 `src/lib/sources.ts` 中的明确序号轮询。
 
-33 个来源全部启用。YouTube 字幕审计会检查每个频道最近 10 条内容的时长和现成字幕。截至 2026-09-27，本机网络审计为 29/29 均至少有一条符合自动制作条件；GitHub 托管运行器的两次审计均为 0/29，因为其数据中心网络拿不到 YouTube 公开字幕轨。因此生产制卡由本地计划任务执行，GitHub Actions 只做云端健康检查。任何路径都不得用音频转录补缺。
+32 个来源全部启用。YouTube 字幕审计会检查每个频道最近 10 条内容的时长和现成字幕。截至 2026-09-27，本机网络审计为 29/29 均至少有一条符合自动制作条件；GitHub 托管运行器的两次审计均为 0/29，因为其数据中心网络拿不到 YouTube 公开字幕轨。因此生产制卡由本地计划任务执行，GitHub Actions 只做云端健康检查。任何路径都不得用音频转录补缺。

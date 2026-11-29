@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { SOURCES } from "./sources";
 
 describe("source registry", () => {
-  it("contains the 33 unique enabled sources in strict priority order", () => {
-    expect(SOURCES).toHaveLength(33);
-    expect(new Set(SOURCES.map((source) => source.id)).size).toBe(33);
+  it("contains the 32 unique enabled sources in strict priority order", () => {
+    expect(SOURCES).toHaveLength(32);
+    expect(new Set(SOURCES.map((source) => source.id)).size).toBe(32);
     expect(SOURCES.every((source) => source.enabled)).toBe(true);
-    expect(SOURCES.map((source) => source.priority)).toEqual(Array.from({ length: 33 }, (_, index) => index + 1));
+    expect(SOURCES.map((source) => source.priority)).toEqual(Array.from({ length: 32 }, (_, index) => index + 1));
   });
 
   it("pins every source to one unique official YouTube channel", () => {
     const channelIds = SOURCES.map((source) => source.discovery.youtubeChannelId);
     expect(channelIds.every((id) => /^UC[\w-]{20,}$/.test(id))).toBe(true);
-    expect(new Set(channelIds).size).toBe(33);
+    expect(new Set(channelIds).size).toBe(32);
   });
 
   it("keeps Huberman Lab high, publishes it directly, and lowers Acquired", () => {
@@ -36,7 +36,7 @@ describe("source registry", () => {
       "freakonomics-radio", "radiolab", "stanford-hai", "google-deepmind", "acquired",
     ]);
     expect(SOURCES.slice(30).map((source) => source.id)).toEqual([
-      "speaking-of-psychology", "product-talk", "reuters-institute",
+      "speaking-of-psychology", "reuters-institute",
     ]);
   });
 });
