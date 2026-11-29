@@ -19,7 +19,11 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $userId = $identity.Name
 $arguments = '-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $runner
 $action = New-ScheduledTaskAction -Execute $powerShell -Argument $arguments -WorkingDirectory $workspace
-$trigger = New-ScheduledTaskTrigger -Daily -At ((Get-Date).Date.Add($At))
+$singaporeOffset = [TimeSpan]::FromHours(8)
+$singaporeDate = [DateTimeOffset]::UtcNow.ToOffset($singaporeOffset).Date
+$singaporeStart = [DateTimeOffset]::new($singaporeDate.Add($At), $singaporeOffset)
+$trigger = New-ScheduledTaskTrigger -Daily -At $singaporeStart.LocalDateTime
+$trigger.StartBoundary = $singaporeStart.ToString("yyyy-MM-dd'T'HH:mm:sszzz", [Globalization.CultureInfo]::InvariantCulture)
 $principal = New-ScheduledTaskPrincipal -UserId $userId -LogonType S4U -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet `
   -Compatibility Win8 `
@@ -34,7 +38,7 @@ $settings = New-ScheduledTaskSettingsSet `
   -RestartInterval (New-TimeSpan -Minutes 10)
 
 $expectedStartTime = $At.ToString("hh\:mm\:ss")
-$description = "Frontier Radar production automation: daily at $expectedStartTime local time; up to two cards; no audio transcription; no email delivery."
+$description = "Frontier Radar production automation: daily at $expectedStartTime Singapore time (UTC+08:00); up to two cards; no audio transcription; no email delivery."
 $task = New-ScheduledTask -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description $description
 $registeredTask = Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop
 $taskInfo = $registeredTask | Get-ScheduledTaskInfo -ErrorAction Stop
@@ -43,7 +47,8 @@ $installedTrigger = $registeredTask.Triggers | Select-Object -First 1
 if ($registeredTask.Principal.LogonType -ne "S4U") {
   throw "Scheduled task was registered with unexpected logon type: $($registeredTask.Principal.LogonType)"
 }
-if ($installedTrigger.StartBoundary -notmatch "T$([regex]::Escape($expectedStartTime))") {
+if ($installedTrigger.StartBoundary -notmatch '(Z|[+-]\d{2}:\d{2})$' -or
+    [DateTimeOffset]::Parse($installedTrigger.StartBoundary).ToOffset($singaporeOffset).TimeOfDay -ne $At) {
   throw "Scheduled task was registered with unexpected start boundary: $($installedTrigger.StartBoundary)"
 }
 
@@ -54,6 +59,6 @@ if ($installedTrigger.StartBoundary -notmatch "T$([regex]::Escape($expectedStart
   StartBoundary = $installedTrigger.StartBoundary
   LastRunTime = $taskInfo.LastRunTime
   LastTaskResult = $taskInfo.LastTaskResult
-  NextRunTime = $taskInfo.NextRunTime
+  NextRunTimeSingapore = ([DateTimeOffset]$taskInfo.NextRunTime).ToOffset($singaporeOffset).ToString("o")
   NumberOfMissedRuns = $taskInfo.NumberOfMissedRuns
 }

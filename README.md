@@ -1,6 +1,6 @@
 # Frontier Radar
 
-面向个人学习的低成本前沿信息库。它从 32 个正式来源发现文章、访谈和播客，并根据选题规则和可验证原文生成摘要、论点、证据、分析和图表。
+面向个人学习的低成本前沿信息库。它从 30 个正式来源发现文章、访谈和播客，并根据选题规则和可验证原文生成摘要、论点、证据、分析和图表。
 
 ## 当前状态
 
@@ -71,11 +71,13 @@ npm run dev
 
 第二个迁移会记录每次 DeepSeek 与百炼调用的模型、时间、令牌数和结果，不保存密钥或完整文稿；它也提供 350 MiB 数据库预警阈值。默认每天最多成功处理 2 条知识卡片，不以填满额度为目标。失败会标记为需人工重试，只有显式设置 `FORCE_RETRY=true` 才能重试。
 
-Windows 本地计划任务每天 14:00（悉尼本地时间）运行生产流程：同步来源配置，按优先级发现来源，验证官方正文、已有文稿或公开视频现成字幕，每个悉尼自然日最多制作 2 张知识卡片，保存中文证据翻译和搜索向量，然后直接公开成品。轮询时同一轮每个来源最多取一条，通过主题和质量筛选的内容才制作卡片。无可验证文本不会调用模型或生成卡片；失败条目会停下并等待人工重试。运行入口是 `scripts/run-local-automation.ps1`；在管理员 PowerShell 中运行 `scripts/install-local-scheduled-task.ps1` 可安装或彻底重建计划任务。当前任务以隐藏的非交互 PowerShell 运行，但 Windows 用户需要保持登录；锁屏或睡眠恢复后可以补跑。管理员安装脚本可进一步切换为无需登录的 S4U 身份。生产失败后每 10 分钟重试、最多 3 次。日志保留 30 天并写入 `E:\AI\Codex\FrontierRadar\logs`，最近一次状态写入 `E:\AI\Codex\FrontierRadar\status\latest.json`。
+Windows 本地生产任务每天 **14:00（新加坡时间，UTC+08:00）**运行。任务同步来源配置，验证正文、已有文稿或字幕，通过选题和质量筛选后保存翻译与搜索向量并发布。每日额度按新加坡时间 00:00 重置，每个自然日最多 2 张卡片。网站显示的发布日期也使用新加坡时间。运行入口是 `scripts/run-local-automation.ps1`，安装入口是 `scripts/install-local-scheduled-task.ps1`。锁屏或睡眠恢复后可补跑。生产失败后每 10 分钟重试，最多 3 次。日志保留 30 天并写入 `E:\AI\Codex\FrontierRadar\logs`，最近一次状态写入 `E:\AI\Codex\FrontierRadar\status\latest.json`。
 
 定向制卡使用 `npm run article:publish -- <来源 ID> <官方文章 URL>`。它使用同一套原文校验、主题筛选、每日配额和发布流程。
 
 本地生产自动化从未提交的 `.env.local` 读取凭据。GitHub 仓库 Secrets 继续用于云端预检与容量审计；GitHub Actions 负责类型检查、测试、Lint 和额度健康检查，不再从托管数据中心执行注定拿不到 YouTube 字幕的生产制卡。`OWNER_EMAIL` 只用于多用户数据库中定位内容所有者，不用于通知。
+
+GitHub Actions 的每日健康检查于 **06:15（新加坡时间）**触发。
 
 最后执行：
 
@@ -123,6 +125,18 @@ npm run discover
 
 ## 来源优先级
 
-前十名依次为：Hidden Brain、Huberman Lab、Lenny's Podcast、Alex Hormozi、Dwarkesh Patel、Stanford GSB、Y Combinator、No Priors、Harvard Business Review、Dan Koe。Brain Inspired、Lex Fridman、erin meryl mcgurk 分列第 11–13；Freakonomics Radio Network、Radiolab、Stanford HAI、Google DeepMind、Acquired 分列第 26–30。其余来源继续按 `src/lib/sources.ts` 中的明确序号轮询。
+来源顺序由 `src/lib/sources.ts` 定义。No Priors 和 Acquired 退出来源名单，已发布卡片作为历史记录保留。
 
-32 个来源全部启用。YouTube 字幕审计会检查每个频道最近 10 条内容的时长和现成字幕。截至 2026-09-27，本机网络审计为 29/29 均至少有一条符合自动制作条件；GitHub 托管运行器的两次审计均为 0/29，因为其数据中心网络拿不到 YouTube 公开字幕轨。因此生产制卡由本地计划任务执行，GitHub Actions 只做云端健康检查。任何路径都不得用音频转录补缺。
+30 个来源全部启用。YouTube 字幕审计检查每个来源最近 10 条内容的时长和现成字幕。生产制卡由本地计划任务执行，GitHub Actions 只做云端健康检查。任何路径都不得用音频转录补缺。
+
+## 每日选题规则
+
+主线仍按既有来源顺序轮询，单篇须命中至少一个主题：
+
+- 学习、注意力与自我理解
+- 判断、证据与表达
+- 产品、品牌与创作实践
+- 个人及小团队的 AI 工作流
+- 哲学、人生选择与社会机制
+
+每周二、周五（新加坡时间）各有一次跨主题探索机会，**每天最多一张探索卡，每周最多两张，并计入每日两张的总额度**。探索优先检查不同来源的较新候选，最多筛三篇；主主题可以完全超出五条主线。优先选能解释陌生机制、用证据挑战常见判断，或带来跨学科、跨文化视角的内容。内容本身有启发即可。制卡应交代原文证据、适用范围和有依据的不同解释。当天找不到合格探索内容时，剩余额度照常用于主线。

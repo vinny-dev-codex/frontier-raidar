@@ -2,6 +2,8 @@ import { buildKnowledgeDraft, createSearchDocuments } from "../src/lib/pipeline"
 import { ModelResponseError } from "../src/lib/deepseek";
 import { getPrivateEnv } from "../src/lib/env";
 import { createSearchEmbedding } from "../src/lib/qwen";
+import { startOfSingaporeDay } from "../src/lib/singapore-time";
+import { getSource } from "../src/lib/sources";
 import { createServiceSupabaseClient } from "../src/lib/supabase";
 import { fetchTranscriptTemporarily } from "../src/lib/transcript";
 import { translateEvidenceBatchToChinese } from "../src/lib/translation";
@@ -28,6 +30,7 @@ const transcriptSource: TranscriptSource = {
 };
 
 async function main() {
+  if (!getSource(ITEM.sourceId)?.enabled) throw new Error("This historical sample source is no longer enabled.");
   const database = createServiceSupabaseClient();
   if (!database) throw new Error("Supabase service credentials are not configured.");
 
@@ -51,8 +54,7 @@ async function main() {
     throw new Error(`Supabase database warning threshold reached (${quotaStatus.database_bytes} bytes). Processing is paused before the 500 MB Free-plan cap.`);
   }
   const dailyLimit = dailyCardLimit(process.env.DAILY_PROCESS_LIMIT);
-  const startOfDay = new Date();
-  startOfDay.setUTCHours(0, 0, 0, 0);
+  const startOfDay = startOfSingaporeDay();
   const { count: processedToday, error: usageCountError } = await database
     .from("processing_attempts")
     .select("id", { count: "exact", head: true })

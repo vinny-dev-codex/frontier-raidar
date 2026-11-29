@@ -5,12 +5,13 @@ import { getPrivateEnv } from "./env";
 import { buildKnowledgeDraft, createSearchDocuments } from "./pipeline";
 import { createEnglishLocalization } from "./localization";
 import { createSearchEmbeddings } from "./qwen";
+import { startOfSingaporeDay } from "./singapore-time";
 import { getSource, SOURCES } from "./sources";
 import { createServiceSupabaseClient } from "./supabase";
 import { fetchTranscriptTemporarily, fetchYouTubeCaptionsTemporarily } from "./transcript";
 import { translateEvidenceBatchToChinese } from "./translation";
 import type { ContentKind, Evidence, SourceDefinition, TranscriptSegment, TranscriptSource } from "./types";
-import { dailyCardLimit, startOfSydneyDay, WORKFLOW_POLICY } from "./workflow-policy";
+import { dailyCardLimit, shouldExploreTopics, WORKFLOW_POLICY, type EditorialScreening } from "./workflow-policy";
 
 type Candidate = {
   entry: DiscoveredEntry;
@@ -61,7 +62,7 @@ async function resolveOwnerId(database: NonNullable<ReturnType<typeof createServ
   return owner.id;
 }
 
-async function canProcessToday(database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>, userId: string) {
+async function canProcessToday(database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>, userId: string, now = new Date()) {
   const { data: quota, error: quotaError } = await database.rpc("database_quota_status");
   if (quotaError) throw quotaError;
   const quotaStatus = Array.isArray(quota) ? quota[0] : quota;
@@ -69,7 +70,7 @@ async function canProcessToday(database: NonNullable<ReturnType<typeof createSer
     throw new Error(`Supabase database warning threshold reached (${quotaStatus.database_bytes} bytes).`);
   }
 
-  const startOfDay = startOfSydneyDay();
+  const startOfDay = startOfSingaporeDay(now);
   const dailyLimit = dailyCardLimit(process.env.DAILY_PROCESS_LIMIT);
   const { count, error } = await database
     .from("processing_attempts")
@@ -144,6 +145,7 @@ async function isAlreadyHandled(
   database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>,
   userId: string,
   entry: DiscoveredEntry,
+  screening: EditorialScreening = "core",
 ) {
   const { data: item, error } = await database
     .from("knowledge_items")
@@ -163,17 +165,74 @@ async function isAlreadyHandled(
     .eq("external_id", entry.externalId)
     .maybeSingle();
   if (attemptError) throw attemptError;
-  // A successful review with no published item is an editorial skip.
-  if (attempt?.status === "succeeded" && attempt.item_id === null) return true;
+  // A prior core rejection can still be a fit for exploration.
+  if (attempt?.status === "succeeded" && attempt.item_id === null) return screening === "core";
   return attempt?.status === "failed" && process.env.FORCE_RETRY !== "true";
+}
+
+function reviewCandidate(candidate: Candidate, editorialScreening: EditorialScreening) {
+  return buildKnowledgeDraft({
+    title: candidate.entry.title,
+    sourceName: candidate.source.name,
+    sourceKind: candidate.transcriptSource.kind,
+    segments: candidate.segments,
+    editorialScreening,
+  });
+}
+
+async function recordAutomationUsage(
+  database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>,
+  userId: string,
+  event: UsageEvent,
+  attemptId?: string,
+) {
+  const { error } = await database.from("model_usage_events").insert({
+    user_id: userId,
+    attempt_id: attemptId ?? null,
+    item_id: event.itemId ?? null,
+    provider: event.provider,
+    model: event.model,
+    operation: event.operation,
+    status: event.status,
+    prompt_tokens: event.promptTokens ?? null,
+    completion_tokens: event.completionTokens ?? null,
+    total_tokens: event.totalTokens ?? null,
+    error_summary: event.errorSummary ?? null,
+  });
+  if (error) throw error;
+}
+
+async function reviewExplorationCandidate(
+  database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>,
+  userId: string,
+  candidate: Candidate,
+) {
+  try {
+    return await reviewCandidate(candidate, "exploration");
+  } catch (error) {
+    if (!(error instanceof EditorialSkip || error instanceof ModelResponseError)) throw error;
+    await recordAutomationUsage(database, userId, {
+      provider: "deepseek",
+      model: error instanceof EditorialSkip ? error.model : getPrivateEnv().DEEPSEEK_MODEL,
+      operation: "topic_exploration",
+      status: error instanceof EditorialSkip ? "succeeded" : "failed",
+      promptTokens: error.usage?.promptTokens,
+      completionTokens: error.usage?.completionTokens,
+      totalTokens: error.usage?.totalTokens,
+      errorSummary: error instanceof ModelResponseError ? failureMessage(error) : undefined,
+    });
+    if (error instanceof EditorialSkip) return undefined;
+    throw error;
+  }
 }
 
 async function processCandidate(
   database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>,
   userId: string,
   candidate: Candidate,
+  explorationDraft?: Awaited<ReturnType<typeof reviewCandidate>>,
 ) {
-  const { entry, source, kind, transcriptSource, segments } = candidate;
+  const { entry, kind, transcriptSource, segments } = candidate;
   const { data: attempt, error: attemptError } = await database
     .from("processing_attempts")
     .upsert({
@@ -188,34 +247,13 @@ async function processCandidate(
     .single();
   if (attemptError) throw attemptError;
 
-  const recordUsage = async (event: UsageEvent) => {
-    const { error } = await database.from("model_usage_events").insert({
-      user_id: userId,
-      attempt_id: attempt.id,
-      item_id: event.itemId ?? null,
-      provider: event.provider,
-      model: event.model,
-      operation: event.operation,
-      status: event.status,
-      prompt_tokens: event.promptTokens ?? null,
-      completion_tokens: event.completionTokens ?? null,
-      total_tokens: event.totalTokens ?? null,
-      error_summary: event.errorSummary ?? null,
-    });
-    if (error) throw error;
-  };
+  const recordUsage = (event: UsageEvent) => recordAutomationUsage(database, userId, event, attempt.id);
 
   let itemId: string | undefined;
   try {
     let draft: Awaited<ReturnType<typeof buildKnowledgeDraft>>;
     try {
-      draft = await buildKnowledgeDraft({
-        title: entry.title,
-        sourceName: source.name,
-        sourceKind: transcriptSource.kind,
-        segments,
-        editorialScreening: true,
-      });
+      draft = explorationDraft ?? await reviewCandidate(candidate, "core");
     } catch (error) {
       if (error instanceof EditorialSkip) {
         await recordUsage({
@@ -250,7 +288,7 @@ async function processCandidate(
     await recordUsage({
       provider: "deepseek",
       model: draft.model,
-      operation: "knowledge_extraction",
+      operation: explorationDraft ? "topic_exploration" : "knowledge_extraction",
       status: "succeeded",
       promptTokens: draft.modelUsage.promptTokens,
       completionTokens: draft.modelUsage.completionTokens,
@@ -500,6 +538,7 @@ async function processCandidate(
       itemId,
       title: entry.title,
       status: "ready",
+      editorialMode: explorationDraft ? "exploration" : "core",
       segments: segments.length,
       claims: draft.claims.length,
       evidence: storedEvidence.length,
@@ -556,10 +595,11 @@ export async function publishOfficialSourceArticle(sourceId: string, articleUrl:
 }
 
 export async function runDailyAutomation() {
+  const now = new Date();
   const database = createServiceSupabaseClient();
   if (!database) throw new Error("Supabase service credentials are not configured.");
   const userId = await resolveOwnerId(database);
-  const quota = await canProcessToday(database, userId);
+  const quota = await canProcessToday(database, userId, now);
   if (!quota.allowed) return { ok: true, status: "daily_limit_reached", ...quota };
 
   const enabledSources = SOURCES.filter((source) => source.enabled).toSorted((a, b) => a.priority - b.priority);
@@ -581,18 +621,44 @@ export async function runDailyAutomation() {
   const largestSourceBatch = Math.max(0, ...fulfilled.map((result) => result.value.entries.length));
 
   // Consider one entry per source in each round, in the established source order.
-  scan: for (let entryIndex = 0; entryIndex < largestSourceBatch; entryIndex += 1) {
-    for (const result of fulfilled) {
-      if (editorialReviews >= WORKFLOW_POLICY.maximumEditorialReviewsPerRun) break scan;
-      const entry = result.value.entries[entryIndex];
-      if (!entry) continue;
-      if (await isAlreadyHandled(database, userId, entry)) continue;
+  const queue = Array.from({ length: largestSourceBatch }, (_, entryIndex) =>
+    fulfilled.flatMap(({ value: { source, entries } }) => entries[entryIndex] ? [{ source, entry: entries[entryIndex] }] : []),
+  ).flat();
+  const passes: { mode: EditorialScreening; entries: typeof queue }[] = [{ mode: "core", entries: queue }];
+  if (shouldExploreTopics(now, quota.completedToday)) {
+    const publishedTime = (entry: DiscoveredEntry) => Date.parse(entry.publishedAt ?? "") || 0;
+    passes.unshift({
+      mode: "exploration",
+      entries: queue.toSorted((left, right) => publishedTime(right.entry) - publishedTime(left.entry)),
+    });
+  }
+  const explorationSources = new Set<string>();
+  const prepared = new Map<DiscoveredEntry, Candidate>();
+
+  for (const { mode, entries } of passes) {
+    for (const { entry, source } of entries) {
+      if (editorialReviews >= WORKFLOW_POLICY.maximumEditorialReviewsPerRun) break;
+      if (mode === "exploration") {
+        if (explorationSources.size >= WORKFLOW_POLICY.maximumExplorationReviewsPerRun) break;
+        if (explorationSources.has(source.id)) continue;
+      }
+      if (await isAlreadyHandled(database, userId, entry, mode)) continue;
       try {
-        const candidate = await prepareCandidate(entry, result.value.source);
+        const candidate = prepared.get(entry) ?? await prepareCandidate(entry, source);
         if (!candidate) continue;
-        if (candidate.entry.externalId !== entry.externalId && await isAlreadyHandled(database, userId, candidate.entry)) continue;
+        if (candidate.entry.externalId !== entry.externalId && await isAlreadyHandled(database, userId, candidate.entry, mode)) continue;
         editorialReviews += 1;
-        const item = await processCandidate(database, userId, candidate);
+        let explorationDraft;
+        if (mode === "exploration") {
+          explorationSources.add(source.id);
+          prepared.set(entry, candidate);
+          explorationDraft = await reviewExplorationCandidate(database, userId, candidate);
+          if (!explorationDraft) {
+            editorialSkips += 1;
+            continue;
+          }
+        }
+        const item = await processCandidate(database, userId, candidate, explorationDraft);
         if (!item) {
           editorialSkips += 1;
           continue;
@@ -601,6 +667,7 @@ export async function runDailyAutomation() {
         if (processed.length >= remaining) {
           return { ok: true, status: "processed", items: processed, editorialSkips, ...quota, discoveryFailures: failures };
         }
+        if (mode === "exploration") break;
       } catch (error) {
         failures.push(`${entry.sourceId}: ${failureMessage(error)}`);
         if (error instanceof ModelResponseError) {

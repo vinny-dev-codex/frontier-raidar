@@ -9,11 +9,6 @@ const entries: SourceEntry[] = [
     collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "优先官方频道长视频及现成字幕；区分个人经验、商业建议和可验证结论。",
   },
   {
-    id: "acquired", name: "Acquired", category: "公司史与战略", kinds: ["video", "podcast"], priority: 30,
-    homepage: "https://www.acquired.fm/", discovery: { website: "https://www.acquired.fm/", rss: "https://feeds.transistor.fm/acquired", youtubeChannelId: "UCyFqFYfTW2VoIQKylJ04Rtw" },
-    collectionOrder: ["rss", "website", "youtube"], publicationPolicy: "standard", transcriptNotes: "优先官方 RSS 文字稿和官网 Show Notes；YouTube 仅用于发现与版本核对。",
-  },
-  {
     id: "hidden-brain", name: "Hidden Brain", category: "心理学与决策", kinds: ["video", "podcast"], priority: 1,
     homepage: "https://www.hiddenbrain.org/", discovery: { website: "https://www.hiddenbrain.org/", rss: "https://feeds.simplecast.com/kwWc0lhf", youtubeChannelId: "UCgjZeiV0Ks3Shx8xPgvm7pQ" },
     collectionOrder: ["rss", "website", "youtube"], publicationPolicy: "standard", transcriptNotes: "优先官方节目页和 Podcast 文字稿；心理学结论保留研究限定。",
@@ -57,11 +52,6 @@ const entries: SourceEntry[] = [
     id: "y-combinator", name: "Y Combinator", category: "创业与产品", kinds: ["video"], priority: 7,
     homepage: "https://www.ycombinator.com/library", discovery: { website: "https://www.ycombinator.com/library", youtubeChannelId: "UCcefcZRL2oaA_uBNeo5UOWg" },
     collectionOrder: ["website", "youtube"], publicationPolicy: "standard", transcriptNotes: "排除活动宣传，优先创始人访谈、课程和官方资料。",
-  },
-  {
-    id: "no-priors", name: "No Priors", category: "AI 创业与模型", kinds: ["video", "podcast"], priority: 8,
-    homepage: "https://www.youtube.com/channel/UCSI7h9hydQ40K5MJHnCrQvw", discovery: { youtubeChannelId: "UCSI7h9hydQ40K5MJHnCrQvw" },
-    collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "保留嘉宾、公司、观点属性和关键论点。",
   },
   {
     id: "harvard-business-review", name: "Harvard Business Review", category: "管理与战略", kinds: ["video", "article"], priority: 9,
@@ -167,10 +157,11 @@ const entries: SourceEntry[] = [
   },
 ];
 
-export const SOURCES: SourceDefinition[] = entries.toSorted((a, b) => a.priority - b.priority).map((entry) => ({
+export const SOURCES: SourceDefinition[] = entries.toSorted((a, b) => a.priority - b.priority).map((entry, index) => ({
   ...entry,
+  priority: index + 1,
   enabled: true,
-  phase: entry.priority <= 10 ? 1 : 2,
+  phase: index < 10 ? 1 : 2,
 }));
 
 export function getSource(sourceId: string) {

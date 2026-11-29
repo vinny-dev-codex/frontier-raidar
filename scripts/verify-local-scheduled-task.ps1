@@ -52,7 +52,7 @@ try {
     $null
   }
   $report = [ordered]@{
-    verifiedAt = (Get-Date).ToString("o")
+    verifiedAt = [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8)).ToString("o")
     taskResult = $info.LastTaskResult
     taskState = [string]$task.State
     runStatus = if ($null -ne $status) { $status.status } else { $null }

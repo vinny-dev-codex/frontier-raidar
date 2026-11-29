@@ -2,13 +2,14 @@ import { extractKnowledgeFromTranscript, ModelResponseError } from "./deepseek";
 import { materializeEvidence } from "./evidence";
 import { compactTranscriptSegments } from "./transcript-compaction";
 import type { TranscriptKind, TranscriptSegment } from "./types";
+import type { EditorialScreening } from "./workflow-policy";
 
 export async function buildKnowledgeDraft(input: {
   title: string;
   sourceName: string;
   sourceKind: TranscriptKind;
   segments: TranscriptSegment[];
-  editorialScreening?: boolean;
+  editorialScreening?: EditorialScreening;
 }) {
   if (input.segments.length === 0) throw new Error("A verified transcript is required.");
   const evidenceSegments = compactTranscriptSegments(input.segments);

@@ -1,4 +1,5 @@
 import { createServiceSupabaseClient } from "../src/lib/supabase";
+import { singaporeTimestamp } from "../src/lib/singapore-time";
 
 async function main() {
   const database = createServiceSupabaseClient();
@@ -10,7 +11,7 @@ async function main() {
   const quotaStatus = Array.isArray(quota) ? quota[0] : quota;
   console.log(JSON.stringify({
     ok: true,
-    checkedAt: new Date().toISOString(),
+    checkedAt: singaporeTimestamp(),
     sourceCount: count ?? 0,
     databaseBytes: quotaStatus?.database_bytes ?? null,
     quotaWarning: quotaStatus?.warning ?? null,

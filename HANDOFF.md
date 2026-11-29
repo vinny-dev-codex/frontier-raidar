@@ -6,11 +6,10 @@
 
 ## 已确认且不可再沿用旧说法的决定
 
-- 正式来源已经从旧的 12 个扩展为 30 个；用户提供的 DOCX 只作为频道索引，实际采集应选择可靠、高效的官网、RSS、官方文字稿或可验证字幕。
+- 当前启用 30 个来源。No Priors、Acquired 和 Product Talk 已退出轮询。实际采集使用官网、RSS、官方文字稿或可验证字幕。
 - 30 个来源均已绑定唯一官方 YouTube 频道 ID，避免按名称搜索导致串台。
-- 来源按 1–30 严格排序。前十名是 Hidden Brain、Huberman Lab、Lenny's Podcast、Alex Hormozi、Dwarkesh Patel、Stanford GSB、Y Combinator、No Priors、Harvard Business Review、Dan Koe。Brain Inspired、Lex Fridman、erin meryl mcgurk 分列第 11–13；Freakonomics Radio Network、Radiolab、Stanford HAI、Google DeepMind、Acquired 为最后五位（26–30）。
-- Huberman Lab 位列第 2，Acquired 下调到第 30；Huberman Lab 与 Wayde AI 均按标准流程直接发布，不设置额外数据门禁。
-- 每个悉尼自然日最多制作 2 张卡片，可少不可多。代码把环境变量限制在最多 2，不能由部署配置调高。
+- 来源顺序和启用状态以 `src/lib/sources.ts` 为准。Huberman Lab 位列第 2。Huberman Lab 与 Wayde AI 均按标准流程发布。
+- 每个新加坡自然日最多制作 2 张卡片。每周二和周五各有一次跨主题探索机会，每次最多发布一张，计入当天额度。标准见 README 的每日选题规则。
 - 文字材料只接受官方正文、官方文字稿、发布者 RSS 文稿或可验证字幕。最终决定明确禁止音频转录。
 - 中文证据翻译继续保留；DeepSeek 负责提取和翻译，Qwen Embedding 继续负责 768 维精选文本向量。
 - 最终决定是不发送邮件通知。`OWNER_EMAIL` 只用于多用户 Supabase 中定位内容所有者；新迁移会删除旧的邮件投递表。
@@ -20,8 +19,8 @@
 
 - `main` 已包含 30 来源工作流。
 - `src/lib/sources.ts` 是来源、优先级、固定频道 ID、采集顺序和发布门禁的唯一代码事实来源。
-- `src/lib/workflow-policy.ts` 锁定每日上限 5、禁音频转录、禁邮件投递。
-- 本地生产入口是 `scripts/run-local-automation.ps1`；计划任务按悉尼本地时间每日运行，日志写入 `E:\AI\Codex\FrontierRadar\logs` 并保留 30 天。
+- `src/lib/workflow-policy.ts` 定义每日上限、两次探索机会、禁音频转录和禁邮件投递。
+- 本地生产入口是 `scripts/run-local-automation.ps1`。计划任务每天新加坡时间 14:00 运行，日志写入 `E:\AI\Codex\FrontierRadar\logs` 并保留 30 天。
 - GitHub Actions 已改为云端健康检查：校验 Secrets、类型、测试、Lint 和数据库容量，不再执行托管环境中注定无法取得 YouTube 字幕的生产制卡。
 - 自动发现会遍历全部 30 个启用来源并按优先级轮询；同一轮每个来源最多取一条，优先形成多来源批次。
 - 本机网络的最近 10 条审计结果是 29/29 可取得现成字幕，但 GitHub 托管运行器连续两次审计均为 0/29。已验证频道配置和字幕解析正常，阻断点是 GitHub 数据中心网络无法取得 YouTube 字幕轨；生产链路因此迁移到本地计划任务，不能把 GitHub 的绿色健康检查误报成制卡产出。

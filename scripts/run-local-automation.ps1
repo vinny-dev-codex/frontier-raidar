@@ -11,6 +11,7 @@ $dataRoot = "E:\AI\Codex\FrontierRadar"
 $logRoot = Join-Path $dataRoot "logs"
 $statusRoot = Join-Path $dataRoot "status"
 $statusPath = Join-Path $statusRoot "latest.json"
+$singaporeOffset = [TimeSpan]::FromHours(8)
 $null = New-Item -ItemType Directory -Path $logRoot -Force
 $null = New-Item -ItemType Directory -Path $statusRoot -Force
 
@@ -18,7 +19,7 @@ Get-ChildItem -LiteralPath $logRoot -File -Filter "*.log" -ErrorAction SilentlyC
   Where-Object LastWriteTime -lt (Get-Date).AddDays(-30) |
   ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
 
-$logPath = Join-Path $logRoot ("daily-{0}.log" -f (Get-Date -Format "yyyyMMdd-HHmmss"))
+$logPath = Join-Path $logRoot ("daily-{0:yyyyMMdd-HHmmss}.log" -f [DateTimeOffset]::UtcNow.ToOffset($singaporeOffset))
 $runMode = if ($HealthCheckOnly) { "health_check" } else { "production" }
 $mutex = [Threading.Mutex]::new($false, "Local\FrontierRadarDailyAutomation")
 $hasLock = $false
@@ -35,7 +36,7 @@ function Write-RunStatus {
     status = $Status
     detail = $Detail
     mode = $runMode
-    updatedAt = (Get-Date).ToString("o")
+    updatedAt = [DateTimeOffset]::UtcNow.ToOffset($singaporeOffset).ToString("o")
     logPath = $logPath
     machine = $env:COMPUTERNAME
     processId = $PID
@@ -47,7 +48,7 @@ function Write-RunStatus {
 
 function Write-Phase {
   param([Parameter(Mandatory = $true)][string]$Message)
-  Write-Host ("[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"), $Message)
+  Write-Host ("[{0:yyyy-MM-dd HH:mm:ss zzz}] {1}" -f [DateTimeOffset]::UtcNow.ToOffset($singaporeOffset), $Message)
 }
 
 try {

@@ -1,3 +1,4 @@
+import { singaporeDate } from "./singapore-time";
 import { createPublicSupabaseClient } from "./supabase";
 import type { Claim, EnglishLocalization, Evidence, KnowledgeItem, PlatformVersion, TranscriptSource } from "./types";
 
@@ -116,7 +117,7 @@ function mapItem(row: ItemRow): KnowledgeItem {
     sourceName: source?.name ?? row.source_id,
     kind: row.kind,
     status: row.status,
-    publishedAt: row.published_at?.slice(0, 10) ?? "—",
+    publishedAt: row.published_at ? singaporeDate(new Date(row.published_at)) : "—",
     canonicalUrl: row.canonical_url,
     summaryZh: row.summary_zh ?? undefined,
     unavailableReasonZh: row.unavailable_reason_zh ?? undefined,

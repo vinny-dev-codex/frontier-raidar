@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { singaporeTimestamp } from "../src/lib/singapore-time";
 import { createServiceSupabaseClient } from "../src/lib/supabase";
 
 const targetItemIds = [
@@ -44,7 +45,7 @@ async function main() {
 
   const backup = {
     schemaVersion: 1,
-    exportedAt: new Date().toISOString(),
+    exportedAt: singaporeTimestamp(),
     reason: "Archive before removing two obsolete The Batch partial items after the 29-source switch.",
     targetItemIds,
     tables: {
@@ -65,7 +66,7 @@ async function main() {
   };
 
   await mkdir(backupRoot, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const stamp = backup.exportedAt.replace(/[:.]/g, "-");
   const backupPath = path.join(backupRoot, `the-batch-partials-${stamp}.json`);
   await writeFile(backupPath, `${JSON.stringify(backup, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
 

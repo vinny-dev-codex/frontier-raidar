@@ -1,22 +1,32 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { runDailyAutomation } from "./automation";
 import { discoverSource } from "./discovery";
+import { startOfSingaporeDay } from "./singapore-time";
 import { fetchYouTubeCaptionsTemporarily } from "./transcript";
 
 vi.mock("./discovery", () => ({ discoverSource: vi.fn() }));
 vi.mock("./transcript", () => ({ fetchYouTubeCaptionsTemporarily: vi.fn() }));
 
 afterEach(() => {
+  vi.clearAllMocks();
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
-it("skips a verified candidate that fails editorial screening, without producing a card or using a slot", async () => {
+it.each([
+  { now: "2026-11-30T06:00:00Z", completedToday: 0, explores: false },
+  { now: "2026-12-01T06:00:00Z", completedToday: 0, explores: true },
+  { now: "2026-12-04T06:00:00Z", completedToday: 1, explores: false },
+])("screens the day at $now with $completedToday published cards", async ({ now, completedToday, explores }) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(now));
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://database.example");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
   vi.stubEnv("OWNER_EMAIL", "");
   vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
   vi.stubEnv("DEEPSEEK_BASE_URL", "https://model.example");
+  vi.stubEnv("DAILY_PROCESS_LIMIT", "2");
   vi.mocked(discoverSource).mockImplementation(async (source) => source.id === "hidden-brain" ? [{
     externalId: "candidate",
     sourceId: source.id,
@@ -32,14 +42,15 @@ it("skips a verified candidate that fails editorial screening, without producing
     automatic: false,
   });
   let recordedSkip = false;
-  let modelCalls = 0;
+  const reviewed: string[] = [];
+  const usageOperations: string[] = [];
   const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input);
     const method = init?.method ?? "GET";
     if (url.hostname === "model.example") {
-      modelCalls += 1;
       const body = JSON.parse(String(init?.body));
       expect(body.input[0].content).toContain("Learning, attention, and self-understanding");
+      reviewed.push(body.input[0].content.includes("weekly exploration slot") ? "exploration" : "core");
       return Response.json({ output_text: JSON.stringify({ selection: "skip" }) });
     }
     if (url.pathname.endsWith("/database_quota_status")) return Response.json([{ warning: false }]);
@@ -49,7 +60,8 @@ it("skips a verified candidate that fails editorial screening, without producing
     if (url.pathname.endsWith("/processing_attempts")) {
       if (method === "HEAD") {
         expect(url.searchParams.get("item_id")).toBe("not.is.null");
-        return new Response(null, { headers: { "Content-Range": "*/0" } });
+        expect(url.searchParams.get("updated_at")).toBe(`gte.${startOfSingaporeDay(new Date(now)).toISOString()}`);
+        return new Response(null, { headers: { "Content-Range": `*/${completedToday}` } });
       }
       if (method === "GET") return Response.json(recordedSkip ? [{ status: "succeeded", item_id: null }] : []);
       if (method === "POST") return Response.json({ id: "attempt" });
@@ -60,7 +72,10 @@ it("skips a verified candidate that fails editorial screening, without producing
       }
     }
     if (url.pathname.endsWith("/model_usage_events") && method === "POST") {
-      expect(JSON.parse(String(init?.body))).toMatchObject({ operation: "editorial_screening", status: "succeeded" });
+      const event = JSON.parse(String(init?.body));
+      expect(event.status).toBe("succeeded");
+      usageOperations.push(event.operation);
+      if (event.operation === "topic_exploration") expect(event.attempt_id).toBeNull();
       return new Response(null, { status: 204 });
     }
     throw new Error(`Unexpected request: ${method} ${url.pathname}`);
@@ -68,9 +83,10 @@ it("skips a verified candidate that fails editorial screening, without producing
   vi.stubGlobal("fetch", fetchMock);
 
   await expect(runDailyAutomation()).resolves.toMatchObject({
-    status: "no_editorial_match", items: [], editorialSkips: 1, completedToday: 0,
+    status: "no_editorial_match", items: [], editorialSkips: explores ? 2 : 1, completedToday,
   });
-  await expect(runDailyAutomation()).resolves.toMatchObject({ items: [], editorialSkips: 0, completedToday: 0 });
+  expect(reviewed).toEqual(explores ? ["exploration", "core"] : ["core"]);
+  expect(usageOperations).toEqual(explores ? ["topic_exploration", "editorial_screening"] : ["editorial_screening"]);
+  expect(fetchYouTubeCaptionsTemporarily).toHaveBeenCalledTimes(1);
   expect(recordedSkip).toBe(true);
-  expect(modelCalls).toBe(1);
 });
