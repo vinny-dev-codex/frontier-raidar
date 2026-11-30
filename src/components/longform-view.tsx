@@ -1,22 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ReadingActions } from "./reading-actions";
 import { ComparisonTable, KnowledgeTree } from "./visuals";
 import { useReadingLanguage } from "./reading-language";
 import { LONGFORM_CARDS, LONGFORM_CATEGORIES, LONGFORM_REVIEWED_AT, LONGFORM_RULES, LONGFORM_SOURCES, type LongformCard, type LongformCategory } from "@/lib/longform";
 import styles from "./longform-view.module.css";
+import { loadGeneratedLongformFeed, mergeLongformCards } from "@/lib/longform-feed";
 
 export function LongformView() {
   const locale = useReadingLanguage();
   const english = locale === "en";
   const [category, setCategory] = useState<LongformCategory | "all">("all");
   const [query, setQuery] = useState("");
+  const [generated, setGenerated] = useState<LongformCard[]>([]);
+  const [feedStatus, setFeedStatus] = useState<"loading" | "ready" | "unavailable" | "error">("loading");
+  useEffect(() => {
+    let active = true;
+    loadGeneratedLongformFeed().then((feed) => {
+      if (!active) return;
+      setGenerated(feed.cards);
+      setFeedStatus(feed.available ? "ready" : "unavailable");
+    }).catch(() => { if (active) setFeedStatus("error"); });
+    return () => { active = false; };
+  }, []);
+  const collection = mergeLongformCards(generated, LONGFORM_CARDS);
   const needle = query.trim().toLocaleLowerCase();
   const sources = LONGFORM_SOURCES.filter((source) =>
     (category === "all" || source.category === category)
     && (!needle || [source.name, source.author, source.focus.zh, source.focus.en].some((text) => text.toLocaleLowerCase().includes(needle))));
-  const cards = LONGFORM_CARDS.filter((card) => {
+  const cards = collection.filter((card) => {
     const source = LONGFORM_SOURCES.find((entry) => entry.id === card.sourceId)!;
     return (category === "all" || source.category === category)
       && (!needle || [source.name, source.author, card.originalTitle, card.title.zh, card.title.en, card.summary.zh, card.summary.en,
@@ -31,7 +44,7 @@ export function LongformView() {
         <h1>{english ? "Read deeper." : "深读"}</h1>
         <p>{english ? "Essays worth your attention. Understand the argument, examine its limits, and take something useful away." : "读懂一个机制，审视一种判断，带走一个值得尝试的想法。"}</p>
         <div className={styles.jumpLinks}>
-          <a href="#longform-cards">{english ? "Selected reads · 3" : "精选长文 · 3"}</a>
+          <a href="#longform-cards">{english ? `Selected reads · ${collection.length}` : `精选长文 · ${collection.length}`}</a>
           <a href="#longform-sources">{english ? "Source collection · 24" : "来源清单 · 24"}</a>
           <a href="#longform-rules">{english ? "Selection principles" : "筛选规则"}</a>
         </div>
@@ -51,9 +64,10 @@ export function LongformView() {
       <section id="longform-cards" className={styles.section} aria-labelledby="longform-cards-heading">
         <div className={styles.sectionHeading}>
           <h2 id="longform-cards-heading">{english ? "Selected reads" : "精选长文"}</h2>
-          <span aria-live="polite">{english ? `${cards.length} of ${LONGFORM_CARDS.length} cards` : `${cards.length} / ${LONGFORM_CARDS.length} 张卡片`}</span>
+          <span aria-live="polite">{english ? `${cards.length} of ${collection.length} cards` : `${cards.length} / ${collection.length} 张卡片`}</span>
         </div>
-        <p className={styles.note}>{english ? "Source text checked on November 30, 2026. Each card opens into a thematic overview, followed by extended analysis and visual comparisons." : "已于 2026 年 11 月 30 日核对原文。展开卡片可阅读分主题概述，末尾保留拓展分析、知识树与对比表。"}</p>
+        <p className={styles.note}>{english ? "AI paraphrases selected ideas in its own words and organizes them by topic and reasoning. Extended analysis, knowledge trees and comparisons follow." : "AI 用自己的话整理主要意思，按主题和推理关系编排；末尾保留横纵分析、知识树与对比表。"}</p>
+        {feedStatus === "error" ? <p className={styles.note} role="status">{english ? "New cards could not be loaded. Showing the saved launch collection." : "暂时无法读取最新卡片，当前显示初始收藏。"}</p> : null}
         <div className={styles.cards}>
           {cards.map((card) => <ArticleCard card={card} key={card.id} locale={locale} />)}
         </div>
@@ -65,7 +79,7 @@ export function LongformView() {
           <h2 id="longform-sources-heading">{english ? "Source collection" : "来源清单"}</h2>
           <span aria-live="polite">{english ? `${sources.length} of ${LONGFORM_SOURCES.length} sources` : `${sources.length} / ${LONGFORM_SOURCES.length} 个来源`}</span>
         </div>
-        <p className={styles.note}>{english ? "The agreed collection: technology 5, business 5, literature 4, health 5, philosophy 5. Only complete free articles qualify; access is checked per article. Sources are registered here; scheduled collection is not enabled." : "已登记完整名单：科技 5、商业 5、文学 4、健康 5、哲学 5。各刊物只选免费完整文章，权限逐篇核对；本页尚未开启定时采集。"}</p>
+        <p className={styles.note}>{english ? "Technology 5, business 5, literature 4, health 5, philosophy 5. Only complete free articles qualify. DeepSeek prepares eligible notes in the daily 14:00 Singapore-time workflow, with up to two cards across both workflows." : "科技 5、商业 5、文学 4、健康 5、哲学 5。只处理免费完整文章。每日新加坡时间 14:00 由 DeepSeek 制作合格学习笔记，与原流程共享每天最多 2 张的额度。"}</p>
         {LONGFORM_CATEGORIES.map((entry) => {
           const group = sources.filter((source) => source.category === entry.id);
           if (!group.length) return null;
@@ -117,7 +131,7 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
       <p>{card.summary[locale]}</p>
       <div className={styles.cardLinks}>
         <a href={card.url} target="_blank" rel="noreferrer">{english ? "Read the original" : "阅读原文"}</a>
-        <span>{english ? "Full text checked " : "全文核对于 "}<time dateTime={LONGFORM_REVIEWED_AT}>{LONGFORM_REVIEWED_AT}</time></span>
+        <span>{card.generatedBy ? `${english ? "Generated by " : "生成模型："}${card.generatedBy} · ` : ""}{english ? "Text checked " : "正文核对于 "}<time dateTime={card.reviewedAt ?? LONGFORM_REVIEWED_AT}>{card.reviewedAt ?? LONGFORM_REVIEWED_AT}</time></span>
       </div>
       <details className={styles.analysis}>
         <summary>{english ? "Open thematic reading and extended analysis" : "展开主题阅读与拓展分析"}</summary>
@@ -130,7 +144,7 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
             {card.reading.sections.map((section) => <section key={section.id} id={`${card.id}-${section.id}`}>
               <h4>{section.title[locale]}</h4>
               {section.paragraphs.map((paragraph) => <p key={paragraph.en}>{paragraph[locale]}</p>)}
-              <p className={styles.sectionSources}>{english ? "Source sections: " : "对应原文："}{section.sourceLocators.map((locator, index) => <span key={locator}>{index > 0 ? " · " : ""}<a href={`${card.url}#:~:text=${encodeURIComponent(locator)}`} target="_blank" rel="noreferrer">{locator}</a></span>)}</p>
+              <p className={styles.sectionSources}>{english ? "Source locations: " : "原文定位："}{section.sourceLocators.map((locator, index) => <span key={locator}>{index > 0 ? " · " : ""}{locator.startsWith("§") ? locator : <a href={`${card.url}#:~:text=${encodeURIComponent(locator)}`} target="_blank" rel="noreferrer">{locator}</a>}</span>)}</p>
             </section>)}
           </div>
           <details className={styles.sourceEvidence}>

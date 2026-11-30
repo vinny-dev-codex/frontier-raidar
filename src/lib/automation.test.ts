@@ -3,15 +3,35 @@ import { runDailyAutomation } from "./automation";
 import { discoverSource } from "./discovery";
 import { startOfSingaporeDay } from "./singapore-time";
 import { fetchYouTubeCaptionsTemporarily } from "./transcript";
+import { dailyLongformCount } from "./longform-storage";
 
 vi.mock("./discovery", () => ({ discoverSource: vi.fn() }));
 vi.mock("./transcript", () => ({ fetchYouTubeCaptionsTemporarily: vi.fn() }));
+vi.mock("./longform-storage", () => ({ readLongformFeed: vi.fn().mockResolvedValue({ cards: [] }), dailyLongformCount: vi.fn().mockReturnValue(0) }));
 
 afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.mocked(dailyLongformCount).mockReturnValue(0);
+});
+
+it("reserves the shared daily allowance for an already published longform card", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://database.example");
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+  vi.stubEnv("OWNER_EMAIL", "");
+  vi.stubEnv("DAILY_PROCESS_LIMIT", "2");
+  vi.mocked(dailyLongformCount).mockReturnValue(1);
+  vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname.endsWith("/database_quota_status")) return Response.json([{ warning: false }]);
+    if (url.pathname.endsWith("/knowledge_items")) return Response.json([{ user_id: "owner" }]);
+    if (url.pathname.endsWith("/processing_attempts") && init?.method === "HEAD") return new Response(null, { headers: { "Content-Range": "*/1" } });
+    throw new Error(`Unexpected quota request: ${url.pathname}`);
+  }));
+  await expect(runDailyAutomation()).resolves.toMatchObject({ status: "daily_limit_reached", dailyLimit: 1, completedToday: 1 });
+  expect(discoverSource).not.toHaveBeenCalled();
 });
 
 it.each([

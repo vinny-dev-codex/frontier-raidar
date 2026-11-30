@@ -68,6 +68,10 @@ export type LongformCard = {
   summary: Bilingual;
   evidence: { quote: string; locator: string }[];
   reading: LongformReading;
+  reviewedAt?: string;
+  generatedAt?: string;
+  generatedBy?: string;
+  generationMode?: "sample" | "daily";
 };
 
 // Curated from the complete, freely accessible publisher text on 2026-11-30.

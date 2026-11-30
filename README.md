@@ -44,6 +44,7 @@ npm run dev
 - `/`：首页统计、已完成的知识卡片，以及关键词、来源、收藏和排序筛选。
 - `/item/<id>`：摘要、5–10 个关键论点、精确原文证据、分析和图表。
 - `/sources`：来源、采集顺序、优先级和发布门禁。
+- `/longform`：24 个长文来源、DeepSeek 分主题释义、横纵分析、知识树和对比表。
 - `/api/health`、`/api/items`、`/api/sources`：运行状态和只读数据接口。
 
 ## 外部服务
@@ -74,6 +75,10 @@ npm run dev
 Windows 本地生产任务每天 **14:00（新加坡时间，UTC+08:00）**运行。任务同步来源配置，验证正文、已有文稿或字幕，通过选题和质量筛选后保存翻译与搜索向量并发布。每日额度按新加坡时间 00:00 重置，每个自然日最多 2 张卡片。网站显示的发布日期也使用新加坡时间。运行入口是 `scripts/run-local-automation.ps1`，安装入口是 `scripts/install-local-scheduled-task.ps1`。锁屏或睡眠恢复后可补跑。生产失败后每 10 分钟重试，最多 3 次。日志保留 30 天并写入 `E:\AI\Codex\FrontierRadar\logs`，最近一次状态写入 `E:\AI\Codex\FrontierRadar\status\latest.json`。
 
 定向制卡使用 `npm run article:publish -- <来源 ID> <官方文章 URL>`。它使用同一套原文校验、主题筛选、每日配额和发布流程。
+
+长文每日任务使用 `npm run automate:combined`，由现有 14:00 计划任务调用。原流程先保留一个名额，长文每天最多一张，两者共享每天最多两张；长文无合格内容时剩余额度可回到原流程。所有生产入口也会扣除当天已发布的长文额度。`npm run longform:audit` 只读检查全部 24 个 RSS；`npm run longform:automate -- <来源 ID> <官方文章 URL>` 可定向生成。`--sample` 仅允许更新现有三张初始卡片，不可用于新增内容绕过每日配额。
+
+长文生成规则保存在 `src/lib/longform-generation.ts`：完整免费正文作为输入，选择主要意思用自己的话组织，按文章实际逻辑分主题，保留来源段落定位；独立分析与图表单独呈现。原文仅在处理内存中使用。已发布笔记保存于独立的 Supabase Storage `longform-published/cards.json`，网页读取已保存结果，不因访客阅读调用模型。公开存储区只包含制卡结果，没有原文全文或凭据；写入使用服务端密钥。生产互斥锁和现有日志位于 E 盘。
 
 本地生产自动化从未提交的 `.env.local` 读取凭据。GitHub 仓库 Secrets 继续用于云端预检与容量审计；GitHub Actions 负责类型检查、测试、Lint 和额度健康检查，不再从托管数据中心执行注定拿不到 YouTube 字幕的生产制卡。`OWNER_EMAIL` 只用于多用户数据库中定位内容所有者，不用于通知。
 

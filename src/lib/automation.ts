@@ -12,6 +12,7 @@ import { fetchTranscriptTemporarily, fetchYouTubeCaptionsTemporarily } from "./t
 import { translateEvidenceBatchToChinese } from "./translation";
 import type { ContentKind, Evidence, SourceDefinition, TranscriptSegment, TranscriptSource } from "./types";
 import { dailyCardLimit, shouldExploreTopics, WORKFLOW_POLICY, type EditorialScreening } from "./workflow-policy";
+import { dailyLongformCount, readLongformFeed } from "./longform-storage";
 
 type Candidate = {
   entry: DiscoveredEntry;
@@ -37,7 +38,7 @@ function failureMessage(error: unknown) {
   return error instanceof Error ? error.message.slice(0, 500) : "Unknown processing error";
 }
 
-async function resolveOwnerId(database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>) {
+export async function resolveOwnerId(database: NonNullable<ReturnType<typeof createServiceSupabaseClient>>) {
   const env = getPrivateEnv();
   if (env.OWNER_EMAIL) {
     const { data, error } = await database.auth.admin.listUsers({ page: 1, perPage: 100 });
@@ -71,7 +72,8 @@ async function canProcessToday(database: NonNullable<ReturnType<typeof createSer
   }
 
   const startOfDay = startOfSingaporeDay(now);
-  const dailyLimit = dailyCardLimit(process.env.DAILY_PROCESS_LIMIT);
+  const longformToday = dailyLongformCount(await readLongformFeed(), now);
+  const dailyLimit = Math.max(0, Math.min(dailyCardLimit(process.env.DAILY_PROCESS_LIMIT), WORKFLOW_POLICY.maximumDailyCards - longformToday));
   const { count, error } = await database
     .from("processing_attempts")
     .select("id", { count: "exact", head: true })

@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { LongformView } from "./longform-view";
 import { setReadingLanguage } from "./reading-language";
+
+vi.mock("@/lib/longform-feed", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/longform-feed")>(),
+  loadGeneratedLongformFeed: vi.fn().mockResolvedValue({ cards: [], available: false }),
+}));
 
 afterEach(() => {
   cleanup();

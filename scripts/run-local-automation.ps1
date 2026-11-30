@@ -91,7 +91,7 @@ try {
           if ($LASTEXITCODE -ne 0) { throw "Source synchronization failed with exit code $LASTEXITCODE." }
 
           Write-Phase "Running daily card automation."
-          & $npm run automate
+          & $npm run automate:combined
           if ($LASTEXITCODE -ne 0) { throw "Daily automation failed with exit code $LASTEXITCODE." }
         }
 
