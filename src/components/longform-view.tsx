@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ReadingActions } from "./reading-actions";
+import { ComparisonTable, KnowledgeTree } from "./visuals";
 import { useReadingLanguage } from "./reading-language";
 import { LONGFORM_CARDS, LONGFORM_CATEGORIES, LONGFORM_REVIEWED_AT, LONGFORM_RULES, LONGFORM_SOURCES, type LongformCard, type LongformCategory } from "@/lib/longform";
 import styles from "./longform-view.module.css";
@@ -18,7 +19,9 @@ export function LongformView() {
   const cards = LONGFORM_CARDS.filter((card) => {
     const source = LONGFORM_SOURCES.find((entry) => entry.id === card.sourceId)!;
     return (category === "all" || source.category === category)
-      && (!needle || [source.name, source.author, card.originalTitle, card.title.zh, card.title.en, card.summary.zh, card.summary.en].some((text) => text.toLocaleLowerCase().includes(needle)));
+      && (!needle || [source.name, source.author, card.originalTitle, card.title.zh, card.title.en, card.summary.zh, card.summary.en,
+        ...card.reading.sections.flatMap((section) => [section.title.zh, section.title.en, ...section.paragraphs.flatMap((paragraph) => [paragraph.zh, paragraph.en])]),
+      ].some((text) => text.toLocaleLowerCase().includes(needle)));
   });
 
   return (
@@ -50,7 +53,7 @@ export function LongformView() {
           <h2 id="longform-cards-heading">{english ? "Selected reads" : "精选长文"}</h2>
           <span aria-live="polite">{english ? `${cards.length} of ${LONGFORM_CARDS.length} cards` : `${cards.length} / ${LONGFORM_CARDS.length} 张卡片`}</span>
         </div>
-        <p className={styles.note}>{english ? "Based on freely accessible full publisher text checked on November 30, 2026. Assessments and suggested actions are editorial interpretations." : "已于 2026 年 11 月 30 日核对发布者免费全文。评估与行动建议为本站解读，与作者原意分开呈现。"}</p>
+        <p className={styles.note}>{english ? "Source text checked on November 30, 2026. Each card opens into a thematic overview, followed by extended analysis and visual comparisons." : "已于 2026 年 11 月 30 日核对原文。展开卡片可阅读分主题概述，末尾保留拓展分析、知识树与对比表。"}</p>
         <div className={styles.cards}>
           {cards.map((card) => <ArticleCard card={card} key={card.id} locale={locale} />)}
         </div>
@@ -93,6 +96,15 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
   const english = locale === "en";
   const source = LONGFORM_SOURCES.find((entry) => entry.id === card.sourceId)!;
   const category = LONGFORM_CATEGORIES.find((entry) => entry.id === source.category)!;
+  const analysis = card.reading.analysis[locale];
+  const visuals = card.reading.visuals[locale];
+  const groups = [
+    { title: english ? "Why · Deeper analysis" : "为什么 · 纵向分析", rows: analysis.why },
+    { title: english ? "Related Perspectives" : "横向观点", rows: analysis.horizontal },
+    { title: english ? "Cross-disciplinary Patterns" : "跨学科模式", rows: analysis.crossDisciplinary },
+    { title: english ? "Practical Applications" : "现实应用", rows: analysis.application },
+    { title: english ? "What It Means for Me" : "对我的意义", rows: analysis.personal },
+  ];
   return (
     <article className={styles.card} id={`read-${card.id}`}>
       <div className={styles.cardMeta}><span>{source.name} · {card.author ?? source.author}</span><span>{category.label[locale]} / {card.kind[locale]}</span></div>
@@ -108,18 +120,36 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
         <span>{english ? "Full text checked " : "全文核对于 "}<time dateTime={LONGFORM_REVIEWED_AT}>{LONGFORM_REVIEWED_AT}</time></span>
       </div>
       <details className={styles.analysis}>
-        <summary>{english ? "Explore the argument, evidence and assessment" : "展开论点、依据与阅读评估"}</summary>
+        <summary>{english ? "Open thematic reading and extended analysis" : "展开主题阅读与拓展分析"}</summary>
         <div className={styles.analysisBody}>
-          <h4>{english ? "The author’s argument" : "作者主张"}</h4>
-          <ul>{card.claims.map((claim) => <li key={claim.en}>{claim[locale]}</li>)}</ul>
-          <h4>{english ? "Source evidence" : "原文依据"}</h4>
-          {card.evidence.map((entry) => <figure className={styles.evidence} key={entry.quote}>
+          <nav className={styles.readingContents} aria-label={english ? `${card.originalTitle} reading contents` : `${card.title.zh}阅读目录`}>
+            {card.reading.sections.map((section) => <a key={section.id} href={`#${card.id}-${section.id}`}>{section.title[locale]}</a>)}
+            <a href={`#${card.id}-extension`}>{english ? "Extended analysis & visuals" : "拓展分析与图表"}</a>
+          </nav>
+          <div className={styles.readingBody}>
+            {card.reading.sections.map((section) => <section key={section.id} id={`${card.id}-${section.id}`}>
+              <h4>{section.title[locale]}</h4>
+              {section.paragraphs.map((paragraph) => <p key={paragraph.en}>{paragraph[locale]}</p>)}
+              <p className={styles.sectionSources}>{english ? "Source sections: " : "对应原文："}{section.sourceLocators.map((locator, index) => <span key={locator}>{index > 0 ? " · " : ""}<a href={`${card.url}#:~:text=${encodeURIComponent(locator)}`} target="_blank" rel="noreferrer">{locator}</a></span>)}</p>
+            </section>)}
+          </div>
+          <details className={styles.sourceEvidence}>
+            <summary>{english ? "Check source excerpts" : "核对原文短引文"}</summary>
+            {card.evidence.map((entry) => <figure className={styles.evidence} key={entry.quote}>
             <blockquote lang="en">{entry.quote}</blockquote>
-            <figcaption><a href={`${card.url}#:~:text=${encodeURIComponent(entry.quote)}`} target="_blank" rel="noreferrer">{entry.locator}</a><p>{entry.explanation[locale]}</p></figcaption>
-          </figure>)}
-          <h4>{english ? "Our assessment" : "本站评估"}</h4><p>{card.assessment[locale]}</p>
-          <h4>{english ? "Limits and alternative readings" : "适用边界与不同解释"}</h4><p>{card.limits[locale]}</p>
-          <div className={styles.action}><h4>{english ? "Try this" : "对你的建议"}</h4><p>{card.action[locale]}</p></div>
+            <figcaption><a href={`${card.url}#:~:text=${encodeURIComponent(entry.quote)}`} target="_blank" rel="noreferrer">{entry.locator}</a></figcaption>
+            </figure>)}
+          </details>
+          <section className={styles.extension} id={`${card.id}-extension`} aria-labelledby={`${card.id}-extension-heading`}>
+            <h4 id={`${card.id}-extension-heading`}>{english ? "Extended Analysis" : "拓展分析"}</h4>
+            <p className={styles.note}>{english ? "The following are AI interpretations, proposed exercises and qualitative comparisons, rather than findings reported by the author." : "以下为 AI 的独立解读、练习建议和定性比较，与上方原文概述分开；不作为作者报告的研究结果。"}</p>
+            {groups.map((group) => <div className={styles.analysisGroup} key={group.title}><h5>{group.title}</h5><ol>{group.rows.map((row) => <li key={row}>{row}</li>)}</ol></div>)}
+            <h4>{english ? "Visual Structure" : "可视化结构"}</h4>
+            <h5>{english ? "Knowledge Tree" : "知识树"}</h5>
+            <KnowledgeTree root={visuals.tree} locale={locale} />
+            <h5>{english ? "Comparison" : "对比表"}</h5>
+            <ComparisonTable rows={visuals.comparison} locale={locale} />
+          </section>
         </div>
       </details>
     </article>

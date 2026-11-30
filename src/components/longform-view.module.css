@@ -25,17 +25,29 @@
 .analysis { border-top: 1px solid var(--line); margin-top: 20px; }
 .analysis > summary { padding-top: 18px; cursor: pointer; font-weight: 700; }
 .analysisBody { padding-top: 24px; }
-.analysisBody h4 { font-size: 1rem; margin: 26px 0 10px; }
+.analysisBody h4 { font-size: 1.15rem; margin: 26px 0 10px; }
 .analysisBody > h4:first-child { margin-top: 0; }
 .analysisBody ul { padding-left: 24px; }
 .analysisBody li + li { margin-top: 10px; }
+.readingContents { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-bottom: 20px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.readingBody { max-width: 740px; }
+.readingBody section, .extension { scroll-margin-top: 24px; }
+.readingBody section { padding-block: 4px 12px; }
+.readingBody p { line-height: 1.95; }
+.readingBody .sectionSources { color: var(--text-muted); font-size: .875rem; line-height: 1.6; }
+.sourceEvidence { padding-block: 14px; border-block: 1px solid var(--line); margin-block: 18px 32px; }
+.sourceEvidence > summary { cursor: pointer; font-size: .9rem; }
+.extension { padding-top: 4px; }
+.extension h5 { font-size: 1rem; margin: 24px 0 12px; }
+.analysisGroup { border: 1px solid var(--line); border-radius: var(--radius); margin-block: 16px; }
+.analysisGroup h5 { margin: 0; padding: 10px 16px; border-left: 3px solid var(--accent); }
+.analysisGroup ol { margin: 0; padding: 10px 22px 16px 38px; }
+.extension :global(.table-scroll) { margin-block: 16px; }
+.extension :global(.knowledge-tree) { margin-block: 16px 24px; }
 .evidence { border-left: 2px solid var(--line); margin: 16px 0; padding-left: 16px; }
 .evidence blockquote { font-family: Georgia, serif; margin: 0 0 8px; }
 .evidence figcaption { color: var(--text-muted); font-size: .9rem; }
 .evidence figcaption p { margin: 5px 0 0; }
-.action { background: var(--accent-soft); border-radius: 6px; padding: 16px 20px; margin-top: 24px; }
-.action h4 { margin-top: 0; }
-.action p { margin-bottom: 0; }
 .sourceGroup { margin-top: 28px; }
 .sourceGroup > h3 { font-size: 1rem; margin-bottom: 12px; }
 .sourceGroup > h3 > span { color: var(--text-muted); font-size: .9rem; font-weight: 400; margin-left: 6px; }
