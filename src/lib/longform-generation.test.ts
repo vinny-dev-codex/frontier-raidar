@@ -41,12 +41,31 @@ it("repairs only final JSON containers and a known visuals nesting mistake witho
   expect(() => parseLongformJson('{"message":"unfinished')).toThrow();
 });
 
+it("keeps at most two developed cross-disciplinary patterns in each language", () => {
+  const original = draft();
+  original.analysis.zh = { ...original.analysis.zh };
+  original.analysis.en = { ...original.analysis.en };
+  original.analysis.zh.crossDisciplinary = ["第一种具体机制", "第二种具体机制", "额外模式"];
+  original.analysis.en.crossDisciplinary = ["First mechanism", "Second mechanism", "Extra pattern"];
+  const output = validateLongformOutput(original, segments);
+  expect(output.analysis.zh.crossDisciplinary).toEqual(["第一种具体机制", "第二种具体机制"]);
+  expect(output.analysis.en.crossDisciplinary).toEqual(["First mechanism", "Second mechanism"]);
+  expect(output.sections).toEqual(original.sections);
+});
+
 it("rejects paywalls, structured paid-access metadata and incomplete article bodies", () => {
   const prose = `<article><h1>Title</h1>${Array.from({ length: 6 }, () => `<p>${"Substantive source material. ".repeat(15)}</p>`).join("")}</article>`;
   expect(parseFreeLongformArticle(prose).segments).toHaveLength(6);
   expect(() => parseFreeLongformArticle(`${prose}<div class="paywall"></div>`)).toThrow("paid");
   expect(() => parseFreeLongformArticle(`${prose}<script type="application/ld+json">{"isAccessibleForFree":false}</script>`)).toThrow("paid");
   expect(() => parseFreeLongformArticle("<article><p>A short preview.</p></article>")).toThrow("Complete");
+});
+
+it("reads the original publication date without substituting review or modification dates", () => {
+  const prose = `<article><h1>Title</h1>${Array.from({ length: 6 }, () => `<p>${"Substantive source material. ".repeat(15)}</p>`).join("")}</article>`;
+  expect(parseFreeLongformArticle(`<meta property="article:published_time" content="2026-12-10T18:48:19Z">${prose}`).publishedAt).toBe("2026-12-10T18:48:19.000Z");
+  expect(parseFreeLongformArticle(`<meta property="article:modified_time" content="2026-12-11">${prose}`).publishedAt).toBeUndefined();
+  expect(parseFreeLongformArticle(`<meta property="article:published_time" content="invalid">${prose}`).publishedAt).toBeUndefined();
 });
 
 it("never follows a publisher redirect to another origin", async () => {

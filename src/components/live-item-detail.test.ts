@@ -39,3 +39,37 @@ it.each([
   expect(screen.getByText(reason).closest("ol")).toBeTruthy();
   expect(screen.getByText(more).closest("ol")).toBeTruthy();
 });
+
+it("shows Silicon Valley 101 evidence as Chinese source text without a translation toggle", async () => {
+  const item = DEMO_ITEMS[0];
+  const quote = "连接GPU的网络，正在成为整个AI系统的瓶颈。";
+  vi.mocked(loadLiveItems).mockResolvedValue([{
+    ...item,
+    sourceId: "silicon-valley-101",
+    sourceName: "硅谷101",
+    claims: [{ ...item.claims![0], evidence: [{ ...item.claims![0].evidence[0], quote, translationZh: quote }] }],
+  }]);
+  setReadingLanguage("zh");
+  render(createElement(LiveItemDetail, { id: item.id }));
+  const original = await screen.findByText(`“${quote}”`);
+  expect(original.getAttribute("lang")).toBe("zh-CN");
+  expect(screen.queryByRole("button", { name: "显示全部中文翻译" })).toBeNull();
+  expect(screen.getByText("引文保留中文字幕原文。")).toBeTruthy();
+});
+
+it("keeps source quotations while hiding their locator metadata and the comparison evidence column", async () => {
+  const item = DEMO_ITEMS[0];
+  vi.mocked(loadLiveItems).mockResolvedValue([{
+    ...item,
+    analysis: { ...item.analysis!, personalZh: ["练习提出可验证的问题。"] },
+    visuals: { ...item.visuals!, comparison: [{ question: "如何判断？", viewA: "先观察", viewB: "先验证", evidenceIds: ["E1"] }] },
+  }]);
+  setReadingLanguage("zh");
+  render(createElement(LiveItemDetail, { id: item.id }));
+  await screen.findByRole("heading", { name: "启发" });
+  expect(screen.queryByRole("heading", { name: "对我的意义" })).toBeNull();
+  expect(document.querySelectorAll("blockquote.evidence-block").length).toBeGreaterThan(0);
+  expect(document.querySelector(".source-code")).toBeNull();
+  expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual(["问题", "观点 A", "观点 B"]);
+  expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["如何判断？", "先观察", "先验证"]);
+});

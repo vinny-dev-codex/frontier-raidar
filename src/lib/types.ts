@@ -155,6 +155,7 @@ export type SourceDefinition = {
     spotify?: string;
   };
   collectionOrder: ("rss" | "website" | "youtube")[];
+  captionLanguage?: "en" | "zh";
   publicationPolicy: "standard" | "external_corroboration_required";
   transcriptNotes: string;
   enabled: boolean;

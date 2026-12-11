@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { setReadingLanguage, useReadingLanguage } from "./reading-language";
 
 const navItems = [
-  { href: "/", zh: "今日", en: "Today" },
+  { href: "/", zh: "播客", en: "Podcasts" },
+  { href: "/longform", zh: "文章", en: "Articles" },
   { href: "/sources", zh: "来源", en: "Sources" },
-  { href: "/longform", zh: "深读", en: "Long reads" },
 ];
 
 export function NavLinks() {

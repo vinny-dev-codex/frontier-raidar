@@ -1,5 +1,4 @@
 import type { Evidence, KnowledgeItem } from "@/lib/types";
-import { SourceCode } from "./source-code";
 
 function InlineTerms({ quote, terms }: { quote: string; terms: KnowledgeItem["terms"] }) {
   const usableTerms = terms.filter((term) => term.en.trim().length > 2 && term.zh.trim());
@@ -15,12 +14,12 @@ function InlineTerms({ quote, terms }: { quote: string; terms: KnowledgeItem["te
   });
 }
 
-export function EvidenceBlock({ evidence, showTranslation, terms = [], showInlineTermTranslations = true }: { evidence: Evidence; showTranslation: boolean; terms?: KnowledgeItem["terms"]; showInlineTermTranslations?: boolean }) {
+export function EvidenceBlock({ evidence, showTranslation, terms = [], showInlineTermTranslations = true, sourceLanguage = "en" }: { evidence: Evidence; showTranslation: boolean; terms?: KnowledgeItem["terms"]; showInlineTermTranslations?: boolean; sourceLanguage?: "en" | "zh" }) {
+  const chineseSource = sourceLanguage === "zh";
   return (
     <blockquote className="evidence-block" id={evidence.id}>
-      <SourceCode evidence={evidence} />
-      <p lang="en">“{showInlineTermTranslations ? <InlineTerms quote={evidence.quote} terms={terms} /> : evidence.quote}”</p>
-      {showTranslation ? <p className="evidence-translation" lang="zh-CN">{evidence.translationZh ?? "这段译文正在生成，请稍后刷新页面。"}</p> : null}
+      <p lang={chineseSource ? "zh-CN" : "en"}>“{showInlineTermTranslations && !chineseSource ? <InlineTerms quote={evidence.quote} terms={terms} /> : evidence.quote}”</p>
+      {showTranslation && !chineseSource ? <p className="evidence-translation" lang="zh-CN">{evidence.translationZh ?? "这段译文正在生成，请稍后刷新页面。"}</p> : null}
     </blockquote>
   );
 }

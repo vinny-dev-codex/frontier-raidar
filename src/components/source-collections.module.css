@@ -1,0 +1,11 @@
+.longform { margin-top: 48px; }
+.preferencesHeading { font-size: 1rem; margin: 0 0 12px; }
+.preferences { list-style: disc; margin: 0 0 32px; padding-left: 20px; color: var(--text-muted); font-size: .9rem; line-height: 1.8; }
+.preferences li + li { margin-top: 7px; }
+.heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.heading span, .author { color: var(--text-muted); font-size: .9rem; }
+.group { margin-top: 28px; }
+.group h3 { font-size: 1.1rem; }
+.group h4 { font-size: 1.2rem; margin: 0 0 10px; overflow-wrap: anywhere; }
+.group h4 a { text-decoration: none; }
+.group h4 a:hover { text-decoration: underline; }

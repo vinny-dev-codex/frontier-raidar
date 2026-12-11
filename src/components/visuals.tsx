@@ -48,7 +48,6 @@ export function ComparisonTable({ rows, locale = "zh" }: { rows: ComparisonRow[]
             <th>{locale === "en" ? "Question" : "问题"}</th>
             <th>{locale === "en" ? "View A" : "观点 A"}</th>
             <th>{locale === "en" ? "View B" : "观点 B"}</th>
-            <th>{locale === "en" ? "Evidence" : "证据"}</th>
           </tr>
         </thead>
         <tbody>
@@ -57,7 +56,6 @@ export function ComparisonTable({ rows, locale = "zh" }: { rows: ComparisonRow[]
               <td>{row.question}</td>
               <td>{row.viewA}</td>
               <td>{row.viewB}</td>
-              <td>{row.evidenceIds.join(", ")}</td>
             </tr>
           ))}
         </tbody>

@@ -54,7 +54,7 @@ const entries: SourceEntry[] = [
     collectionOrder: ["website", "youtube"], publicationPolicy: "standard", transcriptNotes: "排除活动宣传，优先创始人访谈、课程和官方资料。",
   },
   {
-    id: "harvard-business-review", name: "Harvard Business Review", category: "管理与战略", kinds: ["video", "article"], priority: 9,
+    id: "harvard-business-review", name: "Harvard Business Review", category: "管理与战略", kinds: ["video", "article"], priority: 8,
     homepage: "https://hbr.org/", discovery: { website: "https://hbr.org/", youtubeChannelId: "UCWo4IA01TXzBeGJJKWHOG9g" },
     collectionOrder: ["website", "youtube"], publicationPolicy: "standard", transcriptNotes: "优先官方文章和节目页；不绕过付费墙。",
   },
@@ -134,7 +134,7 @@ const entries: SourceEntry[] = [
     collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "仅作创意发现；未经独立资料支持不作为事实验证源。",
   },
   {
-    id: "dan-koe", name: "Dan Koe", category: "创作与个人商业", kinds: ["video"], priority: 10,
+    id: "dan-koe", name: "Dan Koe", category: "创作与个人商业", kinds: ["video"], priority: 9,
     homepage: "https://www.youtube.com/channel/UCWXYDYv5STLk-zoxMP2I1Lw", discovery: { youtubeChannelId: "UCWXYDYv5STLk-zoxMP2I1Lw" },
     collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "标注观点和个人经验属性。",
   },
@@ -144,16 +144,23 @@ const entries: SourceEntry[] = [
     collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "仅使用可验证原文，个人方法不能泛化为普遍结论。",
   },
   {
-    id: "speaking-of-psychology", name: "APA · Speaking of Psychology", category: "心理学与学习科学", kinds: ["video", "podcast"], priority: 31,
+    id: "speaking-of-psychology", name: "APA · Speaking of Psychology", category: "心理学与学习科学", kinds: ["video", "podcast"], priority: 30,
     homepage: "https://www.apa.org/news/podcasts/speaking-of-psychology",
     discovery: { youtubeChannelId: "UC1yk0FVuAQctI6yjRlqc1Eg", youtubePlaylistId: "PLxf85IzktYWK9aVxz9DhebQ5Y8hCIV27y" },
     collectionOrder: ["youtube"], publicationPolicy: "standard", transcriptNotes: "只跟踪 APA 的 Speaking of Psychology 官方节目列表，优先学习、注意力、判断与行为研究，使用已有字幕。",
   },
   {
-    id: "reuters-institute", name: "Reuters Institute for the Study of Journalism", category: "媒体、平台与社会信任", kinds: ["article", "video"], priority: 32,
+    id: "reuters-institute", name: "Reuters Institute for the Study of Journalism", category: "媒体、平台与社会信任", kinds: ["article", "video"], priority: 31,
     homepage: "https://reutersinstitute.politics.ox.ac.uk/",
     discovery: { rss: "https://reutersinstitute.politics.ox.ac.uk/rss.xml", rssOfficialPages: true, youtubeChannelId: "UC3unDTYFa3QD1-e-dyzBHyQ" },
     collectionOrder: ["rss", "youtube"], publicationPolicy: "standard", transcriptNotes: "优先正式研究、调查方法与跨地区比较，注明样本、范围与结论边界；视频只使用已有字幕。",
+  },
+  {
+    id: "silicon-valley-101", name: "硅谷101", category: "前沿科技与商业", kinds: ["video", "podcast"], priority: 10,
+    homepage: "https://www.youtube.com/@TheValley101",
+    discovery: { youtubeChannelId: "UCKV2yWPB3wn0RTZh3cTD8YA" },
+    collectionOrder: ["youtube"], captionLanguage: "zh", publicationPolicy: "standard",
+    transcriptNotes: "以官方视频版为准，只使用已有中文字幕，优先创作者上传字幕；保留中文原文证据与时间定位，区分技术事实、嘉宾观点和预测。无中文字幕时等待，不下载音频或自行转录。",
   },
 ];
 

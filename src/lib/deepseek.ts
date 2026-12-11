@@ -4,6 +4,7 @@ import { reconcileEvidenceReferences } from "./evidence-references";
 import { parseModelJson } from "./model-json";
 import type { TranscriptKind, TranscriptSegment, TreeNode } from "./types";
 import { EDITORIAL_TOPICS, type EditorialScreening } from "./workflow-policy";
+import { CARD_WRITING_GUIDELINES } from "./card-writing-guidelines";
 
 export type ModelUsage = { promptTokens: number | null; completionTokens: number | null; totalTokens: number | null };
 
@@ -72,6 +73,7 @@ const outputSchema = {
 } as const;
 
 const SYSTEM_PROMPT = `You extract evidence-grounded knowledge from verified source text.
+${CARD_WRITING_GUIDELINES}
 Hard rules:
 1. Follow the supplied JSON Schema exactly.
 2. For selection "publish", produce 5-10 distinct claims in Chinese, with 3-10 tags and 3-5 memory keywords.
@@ -123,7 +125,7 @@ function normalizeExtraction(data: DeepSeekExtraction): DeepSeekExtraction {
     analysis: {
       whyZh: data.analysis.whyZh.slice(0, 4),
       horizontalZh: data.analysis.horizontalZh.slice(0, 4),
-      crossDisciplinaryZh: data.analysis.crossDisciplinaryZh.slice(0, 4),
+      crossDisciplinaryZh: data.analysis.crossDisciplinaryZh.slice(0, 2),
       applicationZh: data.analysis.applicationZh.slice(0, 4),
       personalZh: data.analysis.personalZh.slice(0, 4),
       memoryZh: { ...data.analysis.memoryZh, keywords: data.analysis.memoryZh.keywords.slice(0, 5) },

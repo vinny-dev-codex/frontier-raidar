@@ -3,6 +3,7 @@ import { StatusBadge } from "./status-badge";
 import { ReadingActions } from "./reading-actions";
 import type { KnowledgeItem } from "@/lib/types";
 import type { Locale } from "./reading-language";
+import { CardText } from "./card-text";
 
 export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItem; locale?: Locale }) {
   const english = locale === "en";
@@ -23,7 +24,7 @@ export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItem; locale?
       </div>
       <StatusBadge status={item.status} locale={locale} />
       {item.status === "ready" ? (
-        <>{english && !translation ? <p className="section-note">English not available yet · Showing Chinese</p> : null}<p lang={translation ? "en" : "zh-CN"}>{translation?.summary ?? item.summaryZh}</p></>
+        <>{english && !translation ? <p className="section-note">English not available yet · Showing Chinese</p> : null}<p lang={translation ? "en" : "zh-CN"}><CardText>{translation?.summary ?? item.summaryZh}</CardText></p></>
       ) : (
         <p className="muted" lang="zh-CN">{item.unavailableReasonZh}</p>
       )}

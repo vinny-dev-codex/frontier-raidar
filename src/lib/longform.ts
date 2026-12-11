@@ -68,6 +68,7 @@ export type LongformCard = {
   summary: Bilingual;
   evidence: { quote: string; locator: string }[];
   reading: LongformReading;
+  publishedAt?: string;
   reviewedAt?: string;
   generatedAt?: string;
   generatedBy?: string;
@@ -77,6 +78,23 @@ export type LongformCard = {
 // Curated from the complete, freely accessible publisher text on 2026-11-30.
 // These launch cards live only on /longform and do not enter the daily pipeline.
 export const LONGFORM_REVIEWED_AT = "2026-11-30";
+// Original publisher timestamps checked on 2026-12-11. Older feed cards omitted publishedAt.
+export const LONGFORM_PUBLICATION_DATES: Record<string, string> = {
+  "https://www.commonreader.co.uk/p/can-there-be-a-smithian-literary": "2026-12-10T18:48:19.789Z",
+  "https://www.bradstulberg.org/p/the-wearable-paradox": "2026-12-08T11:45:34.574Z",
+  "https://www.understandingai.org/p/robotaxis-could-be-revolutionary": "2026-12-08T15:26:28.404Z",
+  "https://www.lennysnewsletter.com/p/how-i-ai-how-two-basketball-coaches": "2026-12-07T16:01:47.573Z",
+  "https://www.the-hinternet.com/p/when-the-archive-learned-to-talk": "2026-12-05T14:31:32.092Z",
+  "https://erictopol.substack.com/p/math-and-computer-science-have-been": "2026-12-05T20:52:25.973Z",
+  "https://digressionsimpressions.substack.com/p/on-privatization-from-the-point-of": "2026-12-02T13:09:42.194Z",
+  "https://samkahn.substack.com/p/what-happened-to-culture": "2026-12-03T17:29:03.141Z",
+  "https://www.theintrinsicperspective.com/p/here-on-the-threshold-of-an-ai-rights": "2026-12-02T15:11:15.062Z",
+  "https://www.commonreader.co.uk/p/kyla-scanlon-would-cs-lewis-be-a": "2026-12-02T05:29:26.301Z",
+  "https://www.oneusefulthing.org/p/the-organizational-ai-gap": "2026-11-30T22:03:20.402Z",
+  "https://aprildunford.substack.com/p/positioning-and-competition": "2020-12-28T21:40:55.000Z",
+  "https://www.theoverview.org/p/robot-autonomy-the-next-frontier": "2024-04-10T16:46:12.420Z",
+  "https://jaredhenderson.substack.com/p/playing-somebody-elses-game": "2026-02-04T16:55:17.585Z",
+};
 export const LONGFORM_CARDS: LongformCard[] = [
   {
     reading: LONGFORM_READINGS["robot-autonomy"],

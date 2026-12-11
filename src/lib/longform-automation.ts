@@ -54,8 +54,10 @@ export function parseFreeLongformArticle(html: string) {
   const characters = segments.reduce((sum, segment) => sum + segment.text.length, 0);
   if (segments.length < 4 || characters < 1_200) throw new Error("Complete substantive article text was not obtained.");
   if (characters > 120_000) throw new Error("Article exceeds the current full-input limit; it was not truncated.");
+  const published = $('meta[property="article:published_time"]').attr("content") ?? $("article time[datetime]").first().attr("datetime");
   return {
     title: ($('meta[property="og:title"]').attr("content") ?? $("h1").first().text()).trim(),
+    publishedAt: published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : undefined,
     author: $('meta[name="author"]').attr("content"), segments,
   };
 }
@@ -82,6 +84,7 @@ async function publish(source: LongformSource, url: string, feed: LongformFeed, 
   const result = await generateLongformCard({ source, url: page.url, title: article.title, segments: article.segments, id });
   if (result.skipped) return { status: "editorial_skip" as const, reason: result.reason };
   result.card.author = article.author ?? source.author;
+  result.card.publishedAt = article.publishedAt;
   result.card.reviewedAt = singaporeDate();
   result.card.generationMode = sample ? "sample" : "daily";
   const updated: LongformFeed = { version: 1, updatedAt: new Date().toISOString(), cards: [result.card, ...feed.cards.filter((card) => card.id !== id)] };
