@@ -6,7 +6,8 @@ import { EvidenceBlock } from "./evidence-block";
 import { ReadingActions } from "./reading-actions";
 import { StatusBadge } from "./status-badge";
 import { ComparisonTable, KnowledgeTree, Timeline } from "./visuals";
-import { loadLiveItems } from "@/lib/live-data";
+import { loadLiveItem } from "@/lib/live-data";
+import { subscribePublicData } from "@/lib/public-data-cache";
 import { getSource } from "@/lib/sources";
 import type { KnowledgeItem } from "@/lib/types";
 import { CardText } from "./card-text";
@@ -35,13 +36,20 @@ const copy = {
 
 export function LiveItemDetail({ id }: { id: string }) {
   const [item, setItem] = useState<KnowledgeItem | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [showTranslations, setShowTranslations] = useState(false);
   const preferredLocale = useReadingLanguage();
 
   useEffect(() => {
-    loadLiveItems().then((items) => setItem(items.find((candidate) => candidate.id === id) ?? null)).catch(() => setItem(null));
-  }, [id]);
+    let active = true;
+    const refresh = () => loadLiveItem(id).then((loaded) => { if (active) { setItem(loaded); setFailed(false); } }).catch(() => { if (active) setFailed(true); });
+    void refresh();
+    const stop = subscribePublicData(`/api/items/${encodeURIComponent(id)}`, refresh);
+    return () => { active = false; stop(); };
+  }, [id, attempt]);
 
+  if (failed && item === undefined) return <section className="empty-state"><p>{preferredLocale === "en" ? "This card could not load." : "暂时无法读取这张卡片。"}</p><button type="button" className="text-button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{preferredLocale === "en" ? "Try again" : "重试"}</button></section>;
   if (item === undefined) return <p className="muted">{copy[preferredLocale].loading}</p>;
   if (!item) return <section className="empty-state"><h1>{copy[preferredLocale].missingTitle}</h1><p>{copy[preferredLocale].missingBody}</p></section>;
 

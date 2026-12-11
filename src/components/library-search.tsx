@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { KnowledgeItem } from "@/lib/types";
+import type { KnowledgeItemSummary } from "@/lib/types";
 import { ItemCard } from "./item-card";
 import { useReadingLanguage } from "./reading-language";
 
-export function LibrarySearch({ items }: { items: KnowledgeItem[] }) {
+export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
   const locale = useReadingLanguage();
   const en = locale === "en";
   const [query, setQuery] = useState("");

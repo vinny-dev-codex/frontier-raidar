@@ -1,6 +1,6 @@
 import { getPrivateEnv } from "../src/lib/env";
 import { createEnglishLocalization } from "../src/lib/localization";
-import { loadLiveItems } from "../src/lib/live-data";
+import { loadLiveItems } from "../src/lib/knowledge-items";
 import { createServiceSupabaseClient } from "../src/lib/supabase";
 
 async function main() {

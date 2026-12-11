@@ -138,6 +138,10 @@ export type KnowledgeItem = {
   isDemo?: boolean;
 };
 
+export type KnowledgeItemSummary = Omit<KnowledgeItem, "claims" | "analysis" | "visuals" | "english"> & {
+  english?: Pick<EnglishLocalization, "summary" | "tags">;
+};
+
 export type SourceDefinition = {
   id: string;
   name: string;

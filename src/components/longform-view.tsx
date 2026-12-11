@@ -11,6 +11,7 @@ import { longformInsight } from "@/lib/longform-insights";
 import { LongformPrimer } from "./longform-primer";
 import { CardText } from "./card-text";
 import { CollapseCard } from "./collapse-card";
+import { subscribePublicData } from "@/lib/public-data-cache";
 
 export function LongformView() {
   const locale = useReadingLanguage();
@@ -40,12 +41,14 @@ export function LongformView() {
   }, []);
   useEffect(() => {
     let active = true;
-    loadGeneratedLongformFeed().then((feed) => {
+    const refresh = () => loadGeneratedLongformFeed().then((feed) => {
       if (!active) return;
       setGenerated(feed.cards);
       setFeedStatus(feed.available ? "ready" : "unavailable");
     }).catch(() => { if (active) setFeedStatus("error"); });
-    return () => { active = false; };
+    void refresh();
+    const stop = subscribePublicData("/api/longform", refresh);
+    return () => { active = false; stop(); };
   }, []);
   const collection = mergeLongformCards(generated, LONGFORM_CARDS);
   const needle = query.trim().toLocaleLowerCase();

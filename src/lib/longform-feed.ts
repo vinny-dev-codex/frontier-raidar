@@ -1,9 +1,20 @@
 import type { LongformCard } from "./longform";
+import { loadPublicJson } from "./public-data-cache";
 
 export async function loadGeneratedLongformFeed(): Promise<{ cards: LongformCard[]; available: boolean }> {
-  const response = await fetch("/api/longform", { cache: "no-store" });
-  if (!response.ok) throw new Error("Longform feed could not be loaded.");
-  return response.json();
+  return loadPublicJson("/api/longform", (data) => {
+    const feed = data as { cards: LongformCard[]; available: boolean };
+    if (!Array.isArray(feed?.cards) || typeof feed.available !== "boolean") throw new Error("Invalid article feed.");
+    return feed;
+  });
+}
+
+export function loadLongformCount(): Promise<number> {
+  return loadPublicJson("/api/longform/count", (data) => {
+    const count = (data as { count?: number })?.count;
+    if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0) throw new Error("Invalid article count.");
+    return count;
+  });
 }
 
 export function mergeLongformCards(generated: LongformCard[], launch: LongformCard[]) {

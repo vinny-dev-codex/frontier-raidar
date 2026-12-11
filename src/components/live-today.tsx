@@ -4,28 +4,38 @@ import { useEffect, useState } from "react";
 import { LibrarySearch } from "./library-search";
 import { loadLiveItems } from "@/lib/live-data";
 import { SOURCES } from "@/lib/sources";
-import { LONGFORM_CARDS, LONGFORM_SOURCES } from "@/lib/longform";
-import { loadGeneratedLongformFeed, mergeLongformCards } from "@/lib/longform-feed";
-import type { KnowledgeItem } from "@/lib/types";
+import { LONGFORM_SOURCES } from "@/lib/longform";
+import { loadLongformCount } from "@/lib/longform-feed";
+import type { KnowledgeItemSummary } from "@/lib/types";
+import { subscribePublicData } from "@/lib/public-data-cache";
 import { useReadingLanguage } from "./reading-language";
 import { HomeViewCount } from "./home-view-count";
 
 export function LiveToday() {
-  const [items, setItems] = useState<KnowledgeItem[]>([]);
+  const [items, setItems] = useState<KnowledgeItemSummary[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [articleCount, setArticleCount] = useState<number | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const locale = useReadingLanguage();
   const english = locale === "en";
 
   useEffect(() => {
-    loadGeneratedLongformFeed().then((feed) => {
-      setArticleCount(mergeLongformCards(feed.cards, LONGFORM_CARDS).length);
-    }).catch(() => setArticleCount(null));
-    loadLiveItems().then((loaded) => {
+    let active = true;
+    const articles = () => loadLongformCount().then((count) => {
+      if (!active) return;
+      setArticleCount(count);
+    }).catch(() => { if (active) setArticleCount(null); });
+    const podcasts = () => loadLiveItems().then((loaded) => {
+      if (!active) return;
       setItems(loaded);
       setState("ready");
-    }).catch(() => setState("error"));
-  }, []);
+    }).catch(() => { if (active) setState("error"); });
+    void articles();
+    void podcasts();
+    const stopArticles = subscribePublicData("/api/longform/count", articles);
+    const stopPodcasts = subscribePublicData("/api/items", podcasts);
+    return () => { active = false; stopArticles(); stopPodcasts(); };
+  }, [attempt]);
 
   const readyItems = items.filter((item) => item.status === "ready");
   const totalsReady = state === "ready" && articleCount !== null;
@@ -37,7 +47,7 @@ export function LiveToday() {
       <HomeViewCount locale={locale} />
     </section>
     {state === "loading" ? <p className="muted">{english ? "Loading the library…" : "正在读取知识库…"}</p> : null}
-    {state === "error" ? <aside className="setup-message error">{english ? "The library could not load. Please refresh and try again." : "无法读取 Supabase 数据，请刷新后重试。"}</aside> : null}
+    {state === "error" ? <aside className="setup-message error"><p>{english ? "The library could not load." : "暂时无法读取知识库。"}</p><button type="button" className="text-button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{english ? "Try again" : "重试"}</button></aside> : null}
     {state === "ready" ? <LibrarySearch items={readyItems} /> : null}
   </div>;
 }

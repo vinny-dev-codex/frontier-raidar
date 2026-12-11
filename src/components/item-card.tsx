@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { StatusBadge } from "./status-badge";
 import { ReadingActions } from "./reading-actions";
-import type { KnowledgeItem } from "@/lib/types";
+import type { KnowledgeItemSummary } from "@/lib/types";
 import type { Locale } from "./reading-language";
 import { CardText } from "./card-text";
 
-export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItem; locale?: Locale }) {
+export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItemSummary; locale?: Locale }) {
   const english = locale === "en";
   const translation = english && item.english?.summary.trim() ? item.english : undefined;
   const itemHref = `/item/${encodeURIComponent(item.id)}`;
