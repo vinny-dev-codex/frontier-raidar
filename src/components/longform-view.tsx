@@ -6,6 +6,7 @@ import { ComparisonTable, KnowledgeTree } from "./visuals";
 import { useReadingLanguage } from "./reading-language";
 import { LONGFORM_CARDS, LONGFORM_CATEGORIES, LONGFORM_REVIEWED_AT, LONGFORM_RULES, LONGFORM_SOURCES, type LongformCard, type LongformCategory } from "@/lib/longform";
 import styles from "./longform-view.module.css";
+import { LongformPrimer } from "./longform-primer";
 import { loadGeneratedLongformFeed, mergeLongformCards } from "@/lib/longform-feed";
 
 export function LongformView() {
@@ -34,6 +35,8 @@ export function LongformView() {
     return (category === "all" || source.category === category)
       && (!needle || [source.name, source.author, card.originalTitle, card.title.zh, card.title.en, card.summary.zh, card.summary.en,
         ...card.reading.sections.flatMap((section) => [section.title.zh, section.title.en, ...section.paragraphs.flatMap((paragraph) => [paragraph.zh, paragraph.en])]),
+        ...card.reading.sections.flatMap((section) => (section.explanation ?? []).flatMap((paragraph) => [paragraph.zh, paragraph.en])),
+        ...(card.reading.primer?.concepts.flatMap((concept) => [concept.term.zh, concept.term.en, concept.professional.zh, concept.professional.en, concept.plain.zh, concept.plain.en]) ?? []),
       ].some((text) => text.toLocaleLowerCase().includes(needle)));
   });
 
@@ -136,7 +139,9 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
       <details className={styles.analysis}>
         <summary>{english ? "Open thematic reading and extended analysis" : "展开主题阅读与拓展分析"}</summary>
         <div className={styles.analysisBody}>
+          {card.reading.primer ? <LongformPrimer primer={card.reading.primer} cardId={card.id} locale={locale} /> : null}
           <nav className={styles.readingContents} aria-label={english ? `${card.originalTitle} reading contents` : `${card.title.zh}阅读目录`}>
+            {card.reading.primer ? <a href={`#${card.id}-background`}>{english ? "Background" : "先了解背景"}</a> : null}
             {card.reading.sections.map((section) => <a key={section.id} href={`#${card.id}-${section.id}`}>{section.title[locale]}</a>)}
             <a href={`#${card.id}-extension`}>{english ? "Extended analysis & visuals" : "拓展分析与图表"}</a>
           </nav>
@@ -144,6 +149,10 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
             {card.reading.sections.map((section) => <section key={section.id} id={`${card.id}-${section.id}`}>
               <h4>{section.title[locale]}</h4>
               {section.paragraphs.map((paragraph) => <p key={paragraph.en}>{paragraph[locale]}</p>)}
+              {section.explanation?.length ? <div className={styles.teaching}>
+                <h4>{english ? "Understanding the reasoning" : "读懂这一层逻辑"}</h4>
+                {section.explanation.map((paragraph) => <p key={paragraph.en}>{paragraph[locale]}</p>)}
+              </div> : null}
               <p className={styles.sectionSources}>{english ? "Source locations: " : "原文定位："}{section.sourceLocators.map((locator, index) => <span key={locator}>{index > 0 ? " · " : ""}{locator.startsWith("§") ? locator : <a href={`${card.url}#:~:text=${encodeURIComponent(locator)}`} target="_blank" rel="noreferrer">{locator}</a>}</span>)}</p>
             </section>)}
           </div>

@@ -2,12 +2,26 @@ import type { Bilingual } from "./longform";
 import type { EnglishLocalization } from "./types";
 
 type Locale = "zh" | "en";
+export type LongformPrimer = {
+  subject: Bilingual;
+  concepts: {
+    term: Bilingual;
+    professional: Bilingual;
+    plain: Bilingual;
+    example: Bilingual;
+    relevance: Bilingual;
+  }[];
+  scopeNote?: Bilingual;
+};
+
 export type LongformReading = {
+  primer?: LongformPrimer;
   sections: {
     id: string;
     title: Bilingual;
     paragraphs: Bilingual[];
     sourceLocators: string[];
+    explanation?: Bilingual[];
   }[];
   analysis: Record<Locale, Pick<EnglishLocalization["analysis"], "why" | "horizontal" | "crossDisciplinary" | "application" | "personal">>;
   visuals: Record<Locale, Pick<EnglishLocalization["visuals"], "tree" | "comparison">>;

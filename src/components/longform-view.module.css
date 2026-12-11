@@ -68,3 +68,17 @@
   .cardMeta { flex-direction: column; }
   .filters button { padding: 7px 13px; }
 }
+
+.primer { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
+.primer > h3 { font-size: 1.3rem; margin-bottom: 14px; }
+.subject { line-height: 1.9; }
+.scopeNote { color: var(--text-muted); font-size: .9rem; }
+.concept { margin-top: 26px; }
+.concept h4 { font-size: 1.05rem; margin-bottom: 12px; }
+.concept dl { margin: 0; }
+.concept dl > div { margin-bottom: 14px; }
+.concept dt { font-weight: 700; font-size: .9rem; color: var(--text-ink); margin-bottom: 4px; }
+.concept dd { margin: 0; line-height: 1.9; }
+.teaching { border-left: 2px solid var(--line); margin-block: 20px 26px; padding-left: 18px; }
+.teaching > h4 { font-size: 1rem; margin: 0 0 12px; }
+.teaching p { line-height: 1.9; }

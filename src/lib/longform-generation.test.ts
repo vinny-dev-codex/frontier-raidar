@@ -25,11 +25,11 @@ it("rejects evidence or reading references to nonexistent source paragraphs", ()
   expect(() => validateLongformOutput(missing, segments)).toThrow("missing paragraph");
 });
 
-it("rejects duplicate anchors and oversized source paraphrases", () => {
+it("rejects duplicate anchors without mechanically compressing developed reading notes", () => {
   const duplicate = draft(); duplicate.sections[1].id = duplicate.sections[0].id;
   expect(() => validateLongformOutput(duplicate, segments)).toThrow("Duplicate");
-  const oversized = draft(); oversized.summary = { zh: "字".repeat(801), en: "Idea" };
-  expect(() => validateLongformOutput(oversized, segments)).toThrow("Condense");
+  const developed = draft(); developed.summary = { zh: "字".repeat(801), en: "Idea" };
+  expect(validateLongformOutput(developed, segments).summary.zh).toHaveLength(801);
 });
 
 it("repairs only final JSON containers and a known visuals nesting mistake without rewriting fields", () => {
