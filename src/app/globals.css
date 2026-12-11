@@ -73,8 +73,9 @@ input::placeholder { color: var(--text-muted); opacity: 1; }
 .section-heading-row > span { color: var(--text-muted); font-size: .85rem; }
 
 .item-list, .source-list { display: grid; gap: 14px; }
+.item-list { grid-template-columns: minmax(0, 1fr); }
 .source-card, .claim, .memory-card, .empty-state { border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-.item-card { padding: 18px 0 calc(47px + 1.258rem); }
+.item-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; padding: 18px 0 calc(47px + 1.258rem); }
 .item-card + .item-card { border-top: 1px solid transparent; }
 .item-card h2, .source-card h2 { margin: 8px 0 10px; }
 .item-card h2 a, .source-card h2 a { color: var(--text-ink); text-decoration: none; }
@@ -116,7 +117,7 @@ input:focus, select:focus { outline: 3px solid var(--accent-soft); border-color:
 dt { color: var(--text-muted); font-size: .82rem; }
 dd { margin: 0; overflow-wrap: anywhere; }
 
-.detail-page { max-width: 840px; margin-inline: auto; }
+.detail-page { width: 100%; min-width: 0; max-width: 840px; margin-inline: auto; overflow-wrap: anywhere; }
 .detail-header { border-bottom: 1px solid var(--line); padding-bottom: 28px; }
 .source-resource-link { display: inline-block; font-size: .9rem; font-weight: 750; margin-top: 16px; padding: 8px 12px; text-decoration: none; }
 .detail-page > section, .reading-section { border-bottom: 1px solid var(--line); padding-block: 34px; }
@@ -152,7 +153,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .knowledge-tree > ul { padding-left: 0; }
 .knowledge-tree li { border-left: 1px solid #aeb8b2; padding: 5px 0 5px 14px; }
 .knowledge-tree li > span { font-weight: 650; }
-.table-scroll { overflow-x: auto; }
+.table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
 table { border-collapse: collapse; min-width: 660px; width: 100%; }
 th, td { border: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; }
 th { background: transparent; }

@@ -481,6 +481,7 @@ async function processCandidate(
     let englishLocalization: "ready" | "deferred" = "ready";
     try {
       const localized = await createEnglishLocalization({
+        title: entry.title,
         summaryZh: draft.summaryZh,
         tags: draft.tags,
         claims: draft.claims,

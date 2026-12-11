@@ -12,6 +12,7 @@ import { getSource } from "@/lib/sources";
 import type { KnowledgeItem } from "@/lib/types";
 import { CardText } from "./card-text";
 import { CollapseCard } from "./collapse-card";
+import { knowledgeTitle } from "@/lib/knowledge-titles";
 
 const copy = {
   zh: {
@@ -76,7 +77,7 @@ export function LiveItemDetail({ id }: { id: string }) {
   return <article className="detail-page" lang={activeLocale === "en" ? "en" : "zh-CN"}>
     <header className="detail-header">
       <p className="eyebrow">{item.sourceName} · {item.kind.toUpperCase()}</p>
-      <h1>{item.title}</h1>
+      <h1>{knowledgeTitle(item, preferredLocale)}</h1>
       <div className="detail-meta"><StatusBadge status={item.status} locale={activeLocale} /><time dateTime={item.publishedAt}>{item.publishedAt}</time></div>
       <a className="source-resource-link" href={item.canonicalUrl} target="_blank" rel="noreferrer">↗ {text.source}{activeLocale === "en" ? ` (${item.sourceName})` : `（${item.sourceName}）`}</a>
       <ReadingActions itemId={item.id} locale={activeLocale} />

@@ -7,9 +7,9 @@
 .page :is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .note { max-width: 790px; color: var(--text-muted); }
 .cardSection { scroll-margin-top: 24px; }
-.analysis { margin-top: 14px; }
+.analysis { min-width: 0; max-width: 100%; margin-top: 14px; }
 .analysis > summary { cursor: pointer; font-weight: 700; font-size: calc(1em - 2px); }
-.analysisBody { padding-top: 34px; }
+.analysisBody { min-width: 0; max-width: 100%; padding-top: 34px; }
 .readingContents { display: flex; flex-wrap: wrap; gap: 10px 16px; }
 .readingBody { min-width: 0; }
 .primer { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }

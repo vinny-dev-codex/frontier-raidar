@@ -29,6 +29,7 @@ async function main() {
     if (ownerError) throw ownerError;
     try {
       const localized = await createEnglishLocalization({
+        title: item.title,
         summaryZh: item.summaryZh,
         tags: item.tags,
         claims: item.claims,

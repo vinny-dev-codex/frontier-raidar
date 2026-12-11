@@ -4,6 +4,7 @@ import { ReadingActions } from "./reading-actions";
 import type { KnowledgeItemSummary } from "@/lib/types";
 import type { Locale } from "./reading-language";
 import { CardText } from "./card-text";
+import { knowledgeTitle } from "@/lib/knowledge-titles";
 
 export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItemSummary; locale?: Locale }) {
   const english = locale === "en";
@@ -18,7 +19,7 @@ export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItemSummary; 
       </div>
       <div className="item-card-title-row">
         <h2>
-          <Link href={itemHref}>{item.title}</Link>
+          <Link href={itemHref}>{knowledgeTitle(item, locale)}</Link>
         </h2>
         <ReadingActions compact itemId={item.id} locale={locale} />
       </div>

@@ -38,6 +38,8 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
       if (!normalized) return true;
       const text = [
         item.title,
+        item.titleTranslations?.zh ?? "",
+        item.titleTranslations?.en ?? "",
         item.sourceName,
         item.summaryZh ?? "",
         item.tags.join(" "),

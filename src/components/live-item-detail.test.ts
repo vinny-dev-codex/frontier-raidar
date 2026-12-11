@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createElement } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DEMO_ITEMS } from "@/lib/demo-data";
 import { loadLiveItem } from "@/lib/live-data";
@@ -82,4 +82,13 @@ it("offers a retry after a network failure without claiming the card is missing"
   expect(screen.queryByRole("heading", { name: "内容不存在" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "重试" }));
   await screen.findByRole("heading", { name: "AI 摘要" });
+});
+
+it("switches detail titles between Chinese and English while preserving the original title", async () => {
+  vi.mocked(loadLiveItem).mockResolvedValue({ ...DEMO_ITEMS[0], titleTranslations: { zh: "中文标题", en: "English title" } });
+  setReadingLanguage("zh");
+  render(createElement(LiveItemDetail, { id: DEMO_ITEMS[0].id }));
+  await screen.findByRole("heading", { name: "中文标题", level: 1 });
+  act(() => setReadingLanguage("en"));
+  expect(screen.getByRole("heading", { name: "English title", level: 1 })).toBeTruthy();
 });

@@ -88,6 +88,7 @@ export type Analysis = {
 };
 
 export type EnglishLocalization = {
+  titles?: { zh: string; en: string };
   summary: string;
   tags: string[];
   claims: { id: string; title: string; assessment: string }[];
@@ -113,6 +114,7 @@ export type EnglishLocalization = {
 export type KnowledgeItem = {
   id: string;
   title: string;
+  titleTranslations?: { zh: string; en: string };
   sourceId: string;
   sourceName: string;
   kind: ContentKind;

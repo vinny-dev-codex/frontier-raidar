@@ -32,6 +32,11 @@ const translated = {
 };
 
 describe("materializeEnglishLocalization", () => {
+  it("retains bilingual titles and requires them when translating a new card", () => {
+    const withTitle = { ...input, title: "Original video title" };
+    expect(() => materializeEnglishLocalization(withTitle, translated)).toThrow("Missing bilingual card titles");
+    expect(materializeEnglishLocalization(withTitle, { ...translated, titles: { zh: "中文标题", en: "Original video title" } }).titles).toEqual({ zh: "中文标题", en: "Original video title" });
+  });
   it("restores identifiers and evidence links from the Chinese source", () => {
     const result = materializeEnglishLocalization(input, translated);
     expect(result.claims[0].id).toBe("C1");

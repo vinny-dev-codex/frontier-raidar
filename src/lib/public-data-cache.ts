@@ -1,5 +1,5 @@
 // Only public, read-only API responses belong in this cache. Never cache credentials.
-const CACHE = "frontier-public-data-v1";
+const CACHE = "frontier-public-data-v2";
 const EVENT = "frontier-public-data-updated";
 const FRESH_MS = 60_000;
 type Entry = { value?: unknown; expires: number; pending?: Promise<unknown> };

@@ -1,5 +1,6 @@
 import { singaporeDate } from "./singapore-time";
 import { createPublicSupabaseClient } from "./supabase";
+import publishedTitles from "./published-title-translations.json";
 import type { Claim, EnglishLocalization, Evidence, KnowledgeItem, KnowledgeItemSummary, PlatformVersion, TranscriptSource } from "./types";
 
 type EvidenceRow = {
@@ -54,7 +55,7 @@ type AnalysisRow = {
 };
 
 type VisualsRow = NonNullable<KnowledgeItem["visuals"]>;
-type LocalizationRow = { locale: string; content?: EnglishLocalization; summary?: string; tags?: string[] };
+type LocalizationRow = { locale: string; content?: EnglishLocalization; summary?: string; tags?: string[]; titles?: { zh: string; en: string } };
 
 type ItemRow = {
   id: string;
@@ -85,6 +86,11 @@ function list<T>(value: T | T[] | null | undefined): T[] {
   return Array.isArray(value) ? value : value ? [value] : [];
 }
 
+function publishedTitleTranslations(id: string, original: string) {
+  const entry = (publishedTitles as Record<string, { original: string; zh: string; en: string }>)[id];
+  return entry?.original === original ? { zh: entry.zh, en: entry.en } : undefined;
+}
+
 function mapItem(row: ItemRow): KnowledgeItem {
   const claims = list(row.claims)
     .sort((a, b) => a.position - b.position)
@@ -113,6 +119,7 @@ function mapItem(row: ItemRow): KnowledgeItem {
   return {
     id: row.id,
     title: row.title,
+    titleTranslations: english?.titles ?? list(row.knowledge_item_localizations).find(entry => entry.locale === "en")?.titles ?? publishedTitleTranslations(row.id, row.title),
     sourceId: row.source_id,
     sourceName: source?.name ?? row.source_id,
     kind: row.kind,
@@ -167,7 +174,7 @@ export async function loadLiveItems() {
 }
 
 // List pages never need evidence, analyses, graphs, or full English card bodies.
-export const SUMMARY_SELECT = "id,title,source_id,kind,status,published_at,canonical_url,summary_zh,unavailable_reason_zh,tags,people,companies,terms,sources(name),knowledge_item_localizations(locale,summary:content->>summary,tags:content->tags)";
+export const SUMMARY_SELECT = "id,title,source_id,kind,status,published_at,canonical_url,summary_zh,unavailable_reason_zh,tags,people,companies,terms,sources(name),knowledge_item_localizations(locale,summary:content->>summary,tags:content->tags,titles:content->titles)";
 
 export async function loadLiveSummaries(): Promise<KnowledgeItemSummary[]> {
   const client = createPublicSupabaseClient();
