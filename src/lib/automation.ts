@@ -102,7 +102,7 @@ async function prepareCandidate(entry: DiscoveredEntry, source: SourceDefinition
 
   if (entry.platform === "YouTube") {
     if (entry.durationSeconds !== undefined && entry.durationSeconds < 8 * 60) return undefined;
-    const captions = await fetchYouTubeCaptionsTemporarily(entry.externalId);
+    const captions = await fetchYouTubeCaptionsTemporarily(entry.externalId, source.captionLanguage);
     if (!captions) return undefined;
     const sourceCharacters = captions.segments.reduce((total, segment) => total + segment.text.length, 0);
     if (sourceCharacters < 2_000) return undefined;
@@ -388,7 +388,7 @@ async function processCandidate(
 
     let translations: Awaited<ReturnType<typeof translateEvidenceBatchToChinese>>;
     try {
-      translations = await translateEvidenceBatchToChinese(storedEvidence);
+      translations = await translateEvidenceBatchToChinese(storedEvidence, candidate.source.captionLanguage);
     } catch (error) {
       const usage = error instanceof ModelResponseError ? error.usage : undefined;
       await recordUsage({
@@ -413,7 +413,7 @@ async function processCandidate(
       { onConflict: "evidence_id" },
     );
     if (translationError) throw translationError;
-    await recordUsage({
+    if (translations.model !== "original-zh") await recordUsage({
       provider: "deepseek",
       model: translations.model,
       operation: "evidence_translation",

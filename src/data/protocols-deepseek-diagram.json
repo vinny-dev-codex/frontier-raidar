@@ -1,0 +1,256 @@
+{
+  "overview": [
+    "flowchart LR\n  accTitle: Protocols 七章协议总览\n  accDescr: 以七章为可展开主题，展示各章核心关键词。\n  root(\"身体运行手册\")\n  root --> p_sleep(\"睡眠 {{toggle:p_sleep}}\"):::anchor\n  root --> p_exercise(\"运动 {{toggle:p_exercise}}\"):::anchor\n  root --> p_stress(\"压力调控 {{toggle:p_stress}}\"):::anchor\n  root --> p_nutrition(\"营养 {{toggle:p_nutrition}}\"):::anchor\n  root --> p_light(\"光照 {{toggle:p_light}}\"):::anchor\n  root --> p_focus(\"专注与学习 {{toggle:p_focus}}\"):::anchor\n  root --> p_growth(\"个人成长 {{toggle:p_growth}}\"):::anchor",
+    "flowchart LR\n  accTitle: Protocols Seven-Chapter Overview\n  accDescr: Seven expandable chapter topics with core keywords.\n  root(\"Human Operating Manual\")\n  root --> p_sleep(\"Sleep {{toggle:p_sleep}}\"):::anchor\n  root --> p_exercise(\"Exercise {{toggle:p_exercise}}\"):::anchor\n  root --> p_stress(\"Stress Control {{toggle:p_stress}}\"):::anchor\n  root --> p_nutrition(\"Nutrition {{toggle:p_nutrition}}\"):::anchor\n  root --> p_light(\"Light {{toggle:p_light}}\"):::anchor\n  root --> p_focus(\"Focus & Learning {{toggle:p_focus}}\"):::anchor\n  root --> p_growth(\"Personal Growth {{toggle:p_growth}}\"):::anchor"
+  ],
+  "branches": [
+    {
+      "id": "p_sleep",
+      "label": [
+        "睡眠",
+        "Sleep"
+      ],
+      "mermaid": [
+        "p_sleep --> p_sleep_morning_light(\"晨光\"):::detail\np_sleep --> p_sleep_scn(\"视交叉上核\"):::detail\np_sleep --> p_sleep_cool(\"核心降温\"):::detail\np_sleep --> p_sleep_rem(\"REM与NSDR\"):::detail",
+        "p_sleep --> p_sleep_morning_light(\"Morning Light\"):::detail\np_sleep --> p_sleep_scn(\"SCN\"):::detail\np_sleep --> p_sleep_cool(\"Core Cooling\"):::detail\np_sleep --> p_sleep_rem(\"REM & NSDR\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "27",
+          "anchor": "sleep is the foundation of our mental health"
+        },
+        {
+          "unitId": "38",
+          "anchor": "the SCN is the master circadian clock: the structure that coordinates the activities of all our cells and organs"
+        },
+        {
+          "unitId": "60",
+          "anchor": "avoid bright artificial lights in the four\n to six hours prior to your temperature minimum time."
+        },
+        {
+          "unitId": "73",
+          "anchor": "serves as a sort of naturally occurring therapy, unloading the emotional\nburdens from our daytime experiences."
+        },
+        {
+          "unitId": "81",
+          "anchor": "Keep your bedroom between 65\nand 68 degrees Fahrenheit, and a maximum of 70 degrees."
+        },
+        {
+          "unitId": "96",
+          "anchor": "NSDR is also not anything like a nap."
+        },
+        {
+          "unitId": "119",
+          "anchor": "Alcohol has also been found to decrease the amount of growth hormone and testosterone"
+        }
+      ]
+    },
+    {
+      "id": "p_exercise",
+      "label": [
+        "运动",
+        "Exercise"
+      ],
+      "mermaid": [
+        "p_exercise --> p_exercise_plasticity(\"可塑性\"):::detail\np_exercise --> p_exercise_cardio(\"有氧\"):::detail\np_exercise --> p_exercise_resistance(\"抗阻\"):::detail\np_exercise --> p_exercise_overload(\"渐进超负荷\"):::detail\np_exercise --> p_exercise_interference(\"干扰效应\"):::detail",
+        "p_exercise --> p_exercise_plasticity(\"Plasticity\"):::detail\np_exercise --> p_exercise_cardio(\"Cardio\"):::detail\np_exercise --> p_exercise_resistance(\"Resistance\"):::detail\np_exercise --> p_exercise_overload(\"Progressive Overload\"):::detail\np_exercise --> p_exercise_interference(\"Interference\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "150",
+          "anchor": "Exercise can directly facilitate neuroplasticity"
+        },
+        {
+          "unitId": "160",
+          "anchor": "Seven thousand steps per day is a good goal"
+        },
+        {
+          "unitId": "170",
+          "anchor": "you must use progressive overload to get results"
+        },
+        {
+          "unitId": "204",
+          "anchor": "scaling the intensity\ninversely with the duration"
+        },
+        {
+          "unitId": "213",
+          "anchor": "there’s going to be a performance trade-off"
+        }
+      ]
+    },
+    {
+      "id": "p_stress",
+      "label": [
+        "压力调控",
+        "Stress Control"
+      ],
+      "mermaid": [
+        "p_stress --> p_stress_threshold(\"压力阈值\"):::detail\np_stress --> p_stress_sigh(\"生理性叹气\"):::detail\np_stress --> p_stress_cold(\"冷暴露\"):::detail\np_stress --> p_stress_nsdr(\"NSDR\"):::detail",
+        "p_stress --> p_stress_threshold(\"Stress Threshold\"):::detail\np_stress --> p_stress_sigh(\"Physiological Sigh\"):::detail\np_stress --> p_stress_cold(\"Cold Exposure\"):::detail\np_stress --> p_stress_nsdr(\"NSDR\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "228",
+          "anchor": "increase our stress threshold"
+        },
+        {
+          "unitId": "242",
+          "anchor": "a three-pronged tool to quickly"
+        },
+        {
+          "unitId": "257",
+          "anchor": "Never, ever jump or dive into very cold water."
+        },
+        {
+          "unitId": "261",
+          "anchor": "NSDR belongs to a category of techniques that can be broadly thought of as self-directed relaxation."
+        },
+        {
+          "unitId": "265",
+          "anchor": "the first week that they started doing a regular meditation practice"
+        }
+      ]
+    },
+    {
+      "id": "p_nutrition",
+      "label": [
+        "营养",
+        "Nutrition"
+      ],
+      "mermaid": [
+        "p_nutrition --> p_nutrition_protein(\"优质蛋白\"):::detail\np_nutrition --> p_nutrition_fiber(\"蔬果纤维\"):::detail\np_nutrition --> p_nutrition_upf(\"少超加工\"):::detail",
+        "p_nutrition --> p_nutrition_protein(\"Quality Protein\"):::detail\np_nutrition --> p_nutrition_fiber(\"Produce Fiber\"):::detail\np_nutrition --> p_nutrition_upf(\"Less Ultra-Processed\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "314",
+          "anchor": "My diet of choice is what I call the Clean Omnivore Diet"
+        },
+        {
+          "unitId": "339",
+          "anchor": "Aim to include 30 to 50 grams of high complete-protein-to-calorie ratio foods at each meal or snack."
+        },
+        {
+          "unitId": "343",
+          "anchor": "Men should aim for at least 35 grams per day, and women at least 25 grams per\n   day"
+        },
+        {
+          "unitId": "332",
+          "anchor": "Your body weight in pounds divided by 30 equals the number of\nounces to drink for every 15 to 20 minutes"
+        },
+        {
+          "unitId": "357",
+          "anchor": "a significant decrease in nineteen markers of inflammation"
+        }
+      ]
+    },
+    {
+      "id": "p_light",
+      "label": [
+        "光照",
+        "Light"
+      ],
+      "mermaid": [
+        "p_light --> p_light_morning(\"晨间强光\"):::detail\np_light --> p_light_evening(\"傍晚光\"):::detail\np_light --> p_light_night(\"夜间避光\"):::detail",
+        "p_light --> p_light_morning(\"Morning Light\"):::detail\np_light --> p_light_evening(\"Evening Light\"):::detail\np_light --> p_light_night(\"Night Light\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "372",
+          "anchor": "Get morning sunlight in your eyes as soon as possible after waking"
+        },
+        {
+          "unitId": "382",
+          "anchor": "View sunlight in the afternoon and early evening, for five to thirty minutes"
+        },
+        {
+          "unitId": "397",
+          "anchor": "at least three times per week"
+        },
+        {
+          "unitId": "400",
+          "anchor": "avoid sunburn at all\ncosts"
+        },
+        {
+          "unitId": "407",
+          "anchor": "cytochrome c oxidase, and it can absorb light"
+        }
+      ]
+    },
+    {
+      "id": "p_focus",
+      "label": [
+        "专注与学习",
+        "Focus & Learning"
+      ],
+      "mermaid": [
+        "p_focus --> p_focus_alert_calm(\"警觉而平静\"):::detail\np_focus --> p_focus_errors(\"错误触发\"):::detail\np_focus --> p_focus_microrest(\"微休息\"):::detail\np_focus --> p_focus_phone(\"手机远离\"):::detail",
+        "p_focus --> p_focus_alert_calm(\"Alert but Calm\"):::detail\np_focus --> p_focus_errors(\"Error Signal\"):::detail\np_focus --> p_focus_microrest(\"Micro-Rests\"):::detail\np_focus --> p_focus_phone(\"Phone Away\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "434",
+          "anchor": "relationship between autonomic arousal and\nlearning follows an inverted U-shape curve"
+        },
+        {
+          "unitId": "435",
+          "anchor": "We don’t learn in flow states, we implement what we already learned"
+        },
+        {
+          "unitId": "485",
+          "anchor": "Embrace the fact that errors are an essential trigger for learning."
+        },
+        {
+          "unitId": "494",
+          "anchor": "Short breaks of five to thirty seconds during a learning bout in which you do nothing at all"
+        },
+        {
+          "unitId": "492",
+          "anchor": "During sleep, our brains rapidly replay what we tried to learn during the day"
+        },
+        {
+          "unitId": "471",
+          "anchor": "having your phone on your desk or even zipped up in a backpack\nreduces your working memory and fluid intelligence"
+        },
+        {
+          "unitId": "478",
+          "anchor": "WOOP, an acronym that stands for\nWish, Outcome, Obstacles, Plan"
+        }
+      ]
+    },
+    {
+      "id": "p_growth",
+      "label": [
+        "个人成长",
+        "Personal Growth"
+      ],
+      "mermaid": [
+        "p_growth --> p_growth_present(\"当下觉察\"):::detail\np_growth --> p_growth_gratitude(\"状态感恩\"):::detail\np_growth --> p_growth_switch(\"切换成本\"):::detail",
+        "p_growth --> p_growth_present(\"Present-Tethered Awareness\"):::detail\np_growth --> p_growth_gratitude(\"State Gratitude\"):::detail\np_growth --> p_growth_switch(\"Switch Cost\"):::detail"
+      ],
+      "evidence": [
+        {
+          "unitId": "510",
+          "anchor": "for nearly 50 percent of our waking lives, our minds are elsewhere"
+        },
+        {
+          "unitId": "522",
+          "anchor": "state gratitude needs to be cultivated intentionally. It does not emerge by default."
+        },
+        {
+          "unitId": "524",
+          "anchor": "Switch costs are real and significant, reducing our mental and physical performance by anywhere from 15 to 40 percent."
+        },
+        {
+          "unitId": "533",
+          "anchor": "Do not write for longer than twenty minutes. Set a timer and stop even if you feel you could keep going."
+        },
+        {
+          "unitId": "540",
+          "anchor": "grief is akin to searching for a reward that never arrives"
+        }
+      ]
+    }
+  ],
+  "provenance": {}
+}

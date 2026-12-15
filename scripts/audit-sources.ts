@@ -15,7 +15,7 @@ async function auditSource(source: (typeof SOURCES)[number]) {
         shortVideos += 1;
         continue;
       }
-      const captions = await fetchYouTubeCaptionsTemporarily(entry.externalId);
+      const captions = await fetchYouTubeCaptionsTemporarily(entry.externalId, source.captionLanguage);
       if (!captions) continue;
       const characters = captions.segments.reduce((total, segment) => total + segment.text.length, 0);
       if (characters < MINIMUM_SOURCE_CHARACTERS) continue;

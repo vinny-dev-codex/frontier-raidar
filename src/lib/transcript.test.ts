@@ -64,4 +64,39 @@ describe("transcript parsing", () => {
     const result = await fetchYouTubeCaptionsTemporarily("video-id001");
     expect(result?.segments[0]?.text).toBe("Watch-page caption.");
   });
+
+  it("selects uploaded Chinese captions over Chinese or English automatic captions", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ captions: { playerCaptionsTracklistRenderer: { captionTracks: [
+        { languageCode: "en", baseUrl: "https://www.youtube.com/api/timedtext?lang=en" },
+        { languageCode: "zh", kind: "asr", baseUrl: "https://www.youtube.com/api/timedtext?lang=zh&kind=asr" },
+        { languageCode: "zh-Hans", baseUrl: "https://www.youtube.com/api/timedtext?lang=zh-Hans" },
+      ] } } }))
+      .mockResolvedValueOnce(new Response('<timedtext><body><p t="1000" d="2500">连接GPU的网络正在成为系统的瓶颈。</p></body></timedtext>'));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await fetchYouTubeCaptionsTemporarily("TYo20zW3MCo", "zh");
+    expect(result).toMatchObject({ languageCode: "zh-Hans", automatic: false, transcriptSource: { kind: "CC" } });
+    expect(result?.segments[0]).toMatchObject({ text: "连接GPU的网络正在成为系统的瓶颈。", startMs: 1000, endMs: 3500 });
+    expect(new URL(fetchMock.mock.calls[1][0]).searchParams.get("lang")).toBe("zh-Hans");
+  });
+
+  it("waits for Chinese captions rather than substituting an English track", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(Response.json({ captions: { playerCaptionsTracklistRenderer: { captionTracks: [
+      { languageCode: "en", kind: "asr", baseUrl: "https://www.youtube.com/api/timedtext?lang=en" },
+    ] } } }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchYouTubeCaptionsTemporarily("TYo20zW3MCo", "zh")).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains the English preference for existing sources", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ captions: { playerCaptionsTracklistRenderer: { captionTracks: [
+        { languageCode: "zh", baseUrl: "https://www.youtube.com/api/timedtext?lang=zh" },
+        { languageCode: "en", kind: "asr", baseUrl: "https://www.youtube.com/api/timedtext?lang=en" },
+      ] } } }))
+      .mockResolvedValueOnce(new Response('<timedtext><body><p t="0" d="1000">Original English source.</p></body></timedtext>'));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchYouTubeCaptionsTemporarily("video-id001")).toMatchObject({ languageCode: "en", automatic: true });
+  });
 });

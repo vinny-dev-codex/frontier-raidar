@@ -74,7 +74,14 @@ async function translateChunk(evidence: EvidenceRow[], env: ReturnType<typeof ge
   throw new ModelResponseError(`${lastFormatError} Retried once; item deferred.`, usage);
 }
 
-export async function translateEvidenceBatchToChinese(evidence: EvidenceRow[]) {
+export async function translateEvidenceBatchToChinese(evidence: EvidenceRow[], sourceLanguage?: string) {
+  if (sourceLanguage === "zh") {
+    return {
+      translations: new Map(evidence.map(({ id, quote }) => [id, quote])),
+      usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
+      model: "original-zh",
+    };
+  }
   const env = getPrivateEnv();
   if (!env.DEEPSEEK_API_KEY) throw new Error("DEEPSEEK_API_KEY is not configured.");
   const translations = new Map<string, string>();

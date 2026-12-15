@@ -23,4 +23,22 @@ describe("reconcileEvidenceReferences", () => {
     const result = reconcileEvidenceReferences([{ id: "C1", evidence: [{ id: "e1", segmentIds: ["missing"], anchorText: "words that are not in transcript" }] }], segments);
     expect(result.unresolved).toEqual([{ claimId: "C1", evidenceId: "e1", segmentIds: ["missing"] }]);
   });
+
+  it("recovers an exact Chinese source anchor without whitespace-separated words", () => {
+    const result = reconcileEvidenceReferences([{ id: "C1", evidence: [{ id: "e1", segmentIds: ["missing"], anchorText: "连接这些芯片的网络正在成为整个系统的瓶颈" }] }], [
+      { id: "seg-00001", text: "算力越来越强，但连接这些芯片的网络正在成为整个系统的瓶颈。" },
+    ]);
+    expect(result.claims[0].evidence[0].segmentIds).toEqual(["seg-00001"]);
+    expect(result.unresolved).toHaveLength(0);
+  });
+
+  it("does not recover short or ambiguous Chinese anchors", () => {
+    const repeated = [
+      { id: "seg-00001", text: "连接这些芯片的网络正在成为整个系统的瓶颈。" },
+      { id: "seg-00002", text: "连接这些芯片的网络正在成为整个系统的瓶颈。" },
+    ];
+    for (const anchorText of ["网络", "连接这些芯片的网络正在成为整个系统的瓶颈"]) {
+      expect(reconcileEvidenceReferences([{ id: "C1", evidence: [{ id: "e1", segmentIds: ["missing"], anchorText }] }], repeated).unresolved).toHaveLength(1);
+    }
+  });
 });

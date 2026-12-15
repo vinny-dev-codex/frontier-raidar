@@ -35,10 +35,11 @@ it("reserves the shared daily allowance for an already published longform card",
 });
 
 it.each([
-  { now: "2026-11-30T06:00:00Z", completedToday: 0, explores: false },
-  { now: "2026-12-01T06:00:00Z", completedToday: 0, explores: true },
-  { now: "2026-12-04T06:00:00Z", completedToday: 1, explores: false },
-])("screens the day at $now with $completedToday published cards", async ({ now, completedToday, explores }) => {
+  { now: "2026-11-30T06:00:00Z", completedToday: 0, explores: false, sourceId: "hidden-brain", language: undefined },
+  { now: "2026-12-01T06:00:00Z", completedToday: 0, explores: true, sourceId: "hidden-brain", language: undefined },
+  { now: "2026-12-04T06:00:00Z", completedToday: 1, explores: false, sourceId: "hidden-brain", language: undefined },
+  { now: "2026-11-30T06:00:00Z", completedToday: 0, explores: false, sourceId: "silicon-valley-101", language: "zh" },
+])("screens $sourceId at $now with $completedToday published cards", async ({ now, completedToday, explores, sourceId, language }) => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(now));
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://database.example");
@@ -47,7 +48,7 @@ it.each([
   vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
   vi.stubEnv("DEEPSEEK_BASE_URL", "https://model.example");
   vi.stubEnv("DAILY_PROCESS_LIMIT", "2");
-  vi.mocked(discoverSource).mockImplementation(async (source) => source.id === "hidden-brain" ? [{
+  vi.mocked(discoverSource).mockImplementation(async (source) => source.id === sourceId ? [{
     externalId: "candidate",
     sourceId: source.id,
     title: "An unrelated announcement",
@@ -108,5 +109,6 @@ it.each([
   expect(reviewed).toEqual(explores ? ["exploration", "core"] : ["core"]);
   expect(usageOperations).toEqual(explores ? ["topic_exploration", "editorial_screening"] : ["editorial_screening"]);
   expect(fetchYouTubeCaptionsTemporarily).toHaveBeenCalledTimes(1);
+  expect(fetchYouTubeCaptionsTemporarily).toHaveBeenCalledWith("candidate", language);
   expect(recordedSkip).toBe(true);
 });

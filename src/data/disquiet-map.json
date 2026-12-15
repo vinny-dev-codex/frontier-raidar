@@ -1,0 +1,961 @@
+{
+  "id": "disquiet",
+  "question": [
+    "片断如何呈现一个流动而矛盾的自我？",
+    "How do fragments portray a shifting, contradictory self?"
+  ],
+  "synopsis": [
+    "佩索阿借虚构作者索阿雷斯，以片段札记展开孤独、自我分裂、写作与生活的反复思辨；立场多变，非统一体系。",
+    "Pessoa writes through a fictional clerk, Bernardo Soares, in fragmentary notes on solitude, self-division, writing, and life, with shifting, non-systematic stances."
+  ],
+  "structure": [
+    "本次提供的是上海文艺出版社韩少功译本。先由原序引入索阿雷斯，再以155篇片断展开，最后是译后记。小标题部分由译者拟定；图中主题是导读归纳，篇名定位遵循本文件。",
+    "The supplied edition is Han Shaogong's translation for Shanghai Literature & Art Publishing House: fictional preface, 155 fragments, then translator's afterword. Some headings were supplied by the translator. The thematic clusters are a reading synthesis, with locators following this file."
+  ],
+  "topics": [
+    {
+      "id": "t1",
+      "title": [
+        "虚构作者与写作缘起",
+        "Fictional Author and Writing Origin"
+      ],
+      "relation": [
+        "托名设定引出全文",
+        "The persona frames the whole text"
+      ],
+      "details": [
+        {
+          "label": [
+            "虚构的索阿雷斯",
+            "The fictional Soares"
+          ],
+          "summary": [
+            "原序安排叙述者在餐馆结识公司小职员索阿雷斯，以托名人物引出夜间写作与内心生活。",
+            "The preface introduces Soares, an office worker met in a restaurant, as the persona behind the writings."
+          ],
+          "unitId": "index_split_001.html",
+          "anchor": "他可能就是那个少数中的一员",
+          "nuance": [
+            "托名性叙述，不可当作者生平证据。",
+            "Pseudonymous narration; not biographical evidence."
+          ],
+          "locator": [
+            "关于伯纳多·索阿雷斯（原序）",
+            "关于伯纳多·索阿雷斯（原序）"
+          ]
+        },
+        {
+          "label": [
+            "永恒的谶言",
+            "Eternal Prophecy"
+          ],
+          "summary": [
+            "写下永不离开道拉多雷斯大街，此句被叙述者视为永恒谶言，属主观感受。",
+            "Writing that he will never leave Rua dos Douradores feels to him like an eternal prophecy—a subjective impression."
+          ],
+          "unitId": "index_split_003.html",
+          "anchor": "一旦写下这句话，它对于我来说就如同永恒的谶言",
+          "nuance": [
+            "非事实性承诺，是写作仪式的自我加重。",
+            "Not a factual promise but a self-weighting of the writing ritual."
+          ],
+          "locator": [
+            "写下就是永恒",
+            "写下就是永恒"
+          ]
+        },
+        {
+          "label": [
+            "译后记的拟设作者",
+            "Afterword on the Persona"
+          ],
+          "summary": [
+            "译后记交代原作者杜撰索阿雷斯为作者，书中多谈自我分裂与他者视角。",
+            "The translator's afterword states the original author invented Soares as author; the book dwells on self-division and other perspectives."
+          ],
+          "unitId": "index_split_158.html",
+          "anchor": "原作者曾为这本书杜撰了一个名叫“伯纳多·索阿雷斯”的作者",
+          "nuance": [
+            "译者说明与版本背景，非作者本人论证。",
+            "Translator's note and edition background, not the author's argument."
+          ],
+          "locator": [
+            "译后记",
+            "译后记"
+          ]
+        },
+        {
+          "label": [
+            "译者的取舍",
+            "Translator's Choices"
+          ],
+          "summary": [
+            "译后记说明文本为后人搜集的片断体，中译本对英译本有选择，小标题多由译者代拟。",
+            "The afterword notes the text is posthumously collected fragments; the Chinese version selects from English, and most subheadings are translator-supplied."
+          ],
+          "unitId": "index_split_158.html",
+          "anchor": "各个章节的小标题，除一部分来源于原作，其余则为译者代拟",
+          "nuance": [
+            "版本说明；译者自陈功力有限、难免错漏。",
+            "Edition note; the translator admits limited powers and inevitable errors."
+          ],
+          "locator": [
+            "译后记",
+            "译后记"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": [
+        "办公室与日常单调",
+        "Office and Daily Monotony"
+      ],
+      "relation": [
+        "单调既是奴役也是护佑",
+        "Monotony as both servitude and shelter"
+      ],
+      "details": [
+        {
+          "label": [
+            "V先生即生活",
+            "Mr. V as Life"
+          ],
+          "summary": [
+            "V先生被解读为“生活”本身，代表单调而必需的平庸生活。",
+            "Mr. V is read as 'life' itself, standing for monotonous yet necessary ordinary existence."
+          ],
+          "unitId": "index_split_008.html",
+          "anchor": "V先生就是生活",
+          "nuance": [
+            "象征性解读，非现实人际判断。",
+            "Symbolic reading, not a judgment about real persons."
+          ],
+          "locator": [
+            "艺术在另一间房里",
+            "艺术在另一间房里"
+          ]
+        },
+        {
+          "label": [
+            "艺术在另一间房",
+            "Art in Another Room"
+          ],
+          "summary": [
+            "艺术与生活同街而分处两间房，减压之说并未真正减除生活。",
+            "Art and life share a street but occupy separate rooms; talk of relief does not really remove life."
+          ],
+          "unitId": "index_split_008.html",
+          "anchor": "艺术在另一间房里",
+          "nuance": [
+            "隐喻性表述，不能当作艺术功能定论。",
+            "Metaphorical, not a settled theory of art's function."
+          ],
+          "locator": [
+            "艺术在另一间房里",
+            "艺术在另一间房里"
+          ]
+        },
+        {
+          "label": [
+            "单调的护佑",
+            "Sheltered by Monotony"
+          ],
+          "summary": [
+            "单调使人能从小事中探测快乐，故作者称被单调护佑，同时承认其可怕。",
+            "Monotony lets one detect joy in small things, so the author feels sheltered by it—while admitting it is terrible."
+          ],
+          "unitId": "index_split_021.html",
+          "anchor": "我一直被这种单调护佑",
+          "nuance": [
+            "反讽性个人体验，非普遍生活建议。",
+            "Ironic personal experience, not general life advice."
+          ],
+          "locator": [
+            "单调产生的快乐",
+            "单调产生的快乐"
+          ]
+        },
+        {
+          "label": [
+            "更糟的单调",
+            "Worse Monotony"
+          ],
+          "summary": [
+            "忙碌而体面的单调比闲散者的单调更糟，因它失去借口；属随笔论断。",
+            "Busy, respectable monotony is worse than the idle kind because it loses its excuse—an essayistic assertion."
+          ],
+          "unitId": "index_split_073.html",
+          "anchor": "体面和忙碌的单调，是所有单调中最为糟糕的一种",
+          "nuance": [
+            "作者自称屡生问题，非普遍定律。",
+            "The author says he keeps questioning it; not a universal law."
+          ],
+          "locator": [
+            "单调与更糟的单调",
+            "单调与更糟的单调"
+          ]
+        },
+        {
+          "label": [
+            "麻木者取胜",
+            "The Numb Prevail"
+          ],
+          "summary": [
+            "作者称世界属于麻木不仁，行动家凭感觉缺席与乐观取胜，老板V先生即例证。",
+            "The author says the world belongs to the numb; men of action win through absence of feeling and optimism, with Mr. V as example."
+          ],
+          "unitId": "index_split_153.html",
+          "anchor": "世界属于麻木不仁。",
+          "nuance": [
+            "含对资本主义与政治的讽刺，例子为文学化叙述而非实证。",
+            "Satirical of capitalism and politics; the example is literary, not empirical."
+          ],
+          "locator": [
+            "行动家",
+            "行动家"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": [
+        "自我分裂与审视",
+        "Self-Division and Self-Scrutiny"
+      ],
+      "relation": [
+        "自我既是观察者又不断被他者化",
+        "The self as observer and as continually otherized"
+      ],
+      "details": [
+        {
+          "label": [
+            "我是无",
+            "I Am Nothing"
+          ],
+          "summary": [
+            "作者自认“我是无”，将自我视为旋涡中心的空无，属瞬时自述与文学夸张。",
+            "The author calls himself 'nothing,' viewing the self as void at the center of a vortex—a momentary, hyperbolic self-description."
+          ],
+          "unitId": "index_split_012.html",
+          "anchor": "我是无，是无",
+          "nuance": [
+            "非心理学诊断。",
+            "Not a psychological diagnosis."
+          ],
+          "locator": [
+            "我是无",
+            "我是无"
+          ]
+        },
+        {
+          "label": [
+            "群体式自我",
+            "Colonial Self"
+          ],
+          "summary": [
+            "每个人是若干人，是多种相异思想感觉共处的“殖民地”，属内省假设。",
+            "Each person is several people, a 'colony' where diverse thoughts and feelings coexist—an introspective hypothesis."
+          ],
+          "unitId": "index_split_017.html",
+          "anchor": "我们中的每一个人都是若干人",
+          "nuance": [
+            "非可验证的人格理论。",
+            "Not a testable personality theory."
+          ],
+          "locator": [
+            "一个人是群体",
+            "一个人是群体"
+          ]
+        },
+        {
+          "label": [
+            "过去之我",
+            "The Past I"
+          ],
+          "summary": [
+            "人抬头审视自身存在时，发现过去之我并不等于我，所谓清醒只持续一瞬。",
+            "Looking up at one's own existence, one finds the past self is not oneself; such lucidity lasts only a moment."
+          ],
+          "unitId": "index_split_075.html",
+          "anchor": "过去一切中的我，在眼下看来并不是我",
+          "nuance": [
+            "短暂、反复消失的瞬间，以“想要去睡觉”收束。",
+            "A brief, vanishing moment, closing with a wish to sleep."
+          ],
+          "locator": [
+            "看自己",
+            "看自己"
+          ]
+        },
+        {
+          "label": [
+            "书中人物",
+            "A Book's Character"
+          ],
+          "summary": [
+            "叙述者感到自己已成为一本书中的人物，在被重写的感受中毁灭了自己。",
+            "The narrator feels he has become a character in a book, destroying himself in the sensation of being rewritten."
+          ],
+          "unitId": "index_split_095.html",
+          "anchor": "我已经成为一本书里的人物",
+          "nuance": [
+            "同篇结尾称自己更像意象而非我，属自我解构式陈述。",
+            "The piece ends by calling himself more an image than an I—self-deconstructive."
+          ],
+          "locator": [
+            "我是书中的人物",
+            "我是书中的人物"
+          ]
+        },
+        {
+          "label": [
+            "不自我了解",
+            "Not Knowing Oneself"
+          ],
+          "summary": [
+            "作者以苏格拉底与桑切斯为例，称自知不可行，有意识地不去了解自己才是正确之道。",
+            "Citing Socrates and Sánchez, the author says self-knowledge is impossible; consciously not knowing oneself is the right way."
+          ],
+          "unitId": "index_split_152.html",
+          "anchor": "有意识地不去了解自己，才是可行的正确之道。",
+          "nuance": [
+            "借海克尔之说作类比，译者注提示其种族主义背景；属个人思辨。",
+            "Uses Haeckel by analogy; a translator's note flags his racist background; personal speculation."
+          ],
+          "locator": [
+            "更大的差别",
+            "更大的差别"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": [
+        "孤独、郁闷与囚笼",
+        "Solitude, Gloom and the Cage"
+      ],
+      "relation": [
+        "孤独既是自由也是囚笼",
+        "Solitude as both freedom and prison"
+      ],
+      "details": [
+        {
+          "label": [
+            "孤独的王位",
+            "Solitude's Throne"
+          ],
+          "summary": [
+            "独处时人获得绝对占有与放松感，但他人脚步声即可打破这种“王位”。",
+            "Alone, one gains a sense of absolute possession and ease, but footsteps can shatter this 'throne.'"
+          ],
+          "unitId": "index_split_074.html",
+          "anchor": "一个人待着真是太好了！可以对我们自己大声说话",
+          "nuance": [
+            "片段呈现办公室中短暂、易被打断的孤独，叙述者自述“我们忽来忽去”。",
+            "A brief, interruptible solitude in the office; the narrator says 'we come and go.'"
+          ],
+          "locator": [
+            "有人来了",
+            "有人来了"
+          ]
+        },
+        {
+          "label": [
+            "不求理解",
+            "Not Seeking Understanding"
+          ],
+          "summary": [
+            "作者宁愿被人误解、漠视，也不愿被理解，称被理解类似自我卖淫。",
+            "The author prefers being misunderstood or ignored to being understood, calling understanding akin to self-prostitution."
+          ],
+          "unitId": "index_split_079.html",
+          "anchor": "我从来不求被他人理解。被理解类似于自我卖淫",
+          "nuance": [
+            "高度反讽化的个人姿态，片段未展开其伦理后果。",
+            "A highly ironic personal stance; the fragment does not unfold its ethical consequences."
+          ],
+          "locator": [
+            "不求理解",
+            "不求理解"
+          ]
+        },
+        {
+          "label": [
+            "郁闷无思想",
+            "Gloom Without Thought"
+          ],
+          "summary": [
+            "郁闷既非单纯乏味也非疲惫，而是对世界与生存的幻灭、空虚感。",
+            "Gloom is not mere boredom or fatigue but disillusionment and emptiness toward the world and existence."
+          ],
+          "unitId": "index_split_083.html",
+          "anchor": "郁闷……是没有思想的思想",
+          "nuance": [
+            "作者自称理不清其出现规律，界定多为印象式、文学性描述。",
+            "The author admits he cannot discern its pattern; definitions are impressionistic and literary."
+          ],
+          "locator": [
+            "说郁闷",
+            "说郁闷"
+          ]
+        },
+        {
+          "label": [
+            "自由的囚笼",
+            "Cage of Freedom"
+          ],
+          "summary": [
+            "郁闷者感到自己是无效自由的囚犯，身处无法粉碎的无限辽阔囚笼。",
+            "The gloomy feel like prisoners of ineffective freedom, in an unbreakable, infinitely vast cage."
+          ],
+          "unitId": "index_split_085.html",
+          "anchor": "感到自己是一种无效自由的囚犯",
+          "nuance": [
+            "比喻性分析，未提出可操作的处理方式。",
+            "Metaphorical analysis; no actionable remedy is offered."
+          ],
+          "locator": [
+            "再说郁闷",
+            "再说郁闷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": [
+        "写作、旅行与艺术转化",
+        "Writing, Travel and the Transformation of Art"
+      ],
+      "relation": [
+        "艺术与旅行被转成内心活动",
+        "Art and travel are turned inward"
+      ],
+      "details": [
+        {
+          "label": [
+            "内心的第八大洲",
+            "The inner eighth continent"
+          ],
+          "summary": [
+            "作者以想象游历“第八大洲”，认为真正景观由自己创造，引用孔狄亚克。",
+            "The author imaginatively travels to an 'eighth continent,' holding that true landscapes are self-created; cites Condillac."
+          ],
+          "unitId": "index_split_067.html",
+          "anchor": "我游历我自己的第八大洲",
+          "nuance": [
+            "观念性、比喻性主张，非游记事实。",
+            "Conceptual, metaphorical claim, not travel reportage."
+          ],
+          "locator": [
+            "我游历第八大洲",
+            "我游历第八大洲"
+          ]
+        },
+        {
+          "label": [
+            "写作如退烧",
+            "Writing as Fever-Breaking"
+          ],
+          "summary": [
+            "作者称写作为“给自己的感觉退退烧”，自称为冷漠自传叙述者。",
+            "The author calls writing 'breaking the fever of one's own feelings' and a coldly autobiographical narrator."
+          ],
+          "unitId": "index_split_026.html",
+          "anchor": "只是为了给自己的感觉退退烧",
+          "nuance": [
+            "自我说明，否定自传的事件性与启示价值。",
+            "Self-description that denies autobiography's eventfulness or revelatory value."
+          ],
+          "locator": [
+            "纸牌游戏",
+            "纸牌游戏"
+          ]
+        },
+        {
+          "label": [
+            "写作的轻贱",
+            "Writing as Self-Debasement"
+          ],
+          "summary": [
+            "写作对作者是对自己的轻贱，却像戒不掉的毒品般无法停止；同篇又称写作可治病。",
+            "Writing is self-debasement yet as addictive as a drug; the same piece also calls it curative."
+          ],
+          "unitId": "index_split_090.html",
+          "anchor": "写作是对自己的轻贱，但我无法停止写作",
+          "nuance": [
+            "前后评价存在张力。",
+            "A tension within the piece's evaluations."
+          ],
+          "locator": [
+            "写作",
+            "写作"
+          ]
+        },
+        {
+          "label": [
+            "以写作除魔",
+            "Writing Away the Demon"
+          ],
+          "summary": [
+            "作者称用写作除掉不可救药的烦闷魔影，并认为苦恼可被讽刺性书写救治。",
+            "The author says he uses writing to remove the incurable specter of ennui, believing distress can be treated by ironic writing."
+          ],
+          "unitId": "index_split_094.html",
+          "anchor": "我用写作来除掉这一魔影",
+          "nuance": [
+            "自述为假定性文学功用，并承认写作未必有其他用途。",
+            "A posited literary function; the author admits writing may have no other use."
+          ],
+          "locator": [
+            "写作治病",
+            "写作治病"
+          ]
+        },
+        {
+          "label": [
+            "文学模仿生活",
+            "Literature Imitates Life"
+          ],
+          "summary": [
+            "作者称写作就是忘却，文学是忽略生活最愉快的方式，因文学模仿生活。",
+            "The author says writing is forgetting; literature is the pleasantest way of ignoring life because literature imitates life."
+          ],
+          "unitId": "index_split_155.html",
+          "anchor": "文学模仿生活。",
+          "nuance": [
+            "对音乐、视觉、表演艺术与文学的分工判断属随笔概括。",
+            "An essayistic division of labor among music, visual, performing arts and literature."
+          ],
+          "locator": [
+            "模仿中的忘却",
+            "模仿中的忘却"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "title": [
+        "盲目、冷漠与共在",
+        "Blindness, Indifference and Coexistence"
+      ],
+      "relation": [
+        "无知与冷漠维系共处",
+        "Ignorance and indifference sustain coexistence"
+      ],
+      "details": [
+        {
+          "label": [
+            "他人也有灵魂",
+            "Others Have Souls"
+          ],
+          "summary": [
+            "人与人冷漠源于忘记他人也有灵魂，烟草店帮手之死使作者惊觉。",
+            "Coldness between people stems from forgetting others have souls; a tobacco-shop helper's death jolts the author."
+          ],
+          "unitId": "index_split_031.html",
+          "anchor": "其他人也有灵魂",
+          "nuance": [
+            "由个人触动推及普遍伦理的修辞，非经验研究。",
+            "A rhetorical move from personal shock to general ethics, not empirical research."
+          ],
+          "locator": [
+            "太阳为谁而升",
+            "太阳为谁而升"
+          ]
+        },
+        {
+          "label": [
+            "无知是礼物",
+            "Ignorance as a Gift"
+          ],
+          "summary": [
+            "作者认为对自己与他人的无知是生活礼物，没有虚荣，灵魂将死于贫血。",
+            "The author holds our ignorance of self and others is life's gift; without vanity the soul would die of anemia."
+          ],
+          "unitId": "index_split_143.html",
+          "anchor": "我们的无知：对我们自己的无知，还有互相的无知。",
+          "nuance": [
+            "含反讽意味的随笔判断，非经验研究结论。",
+            "An ironic essayistic judgment, not an empirical finding."
+          ],
+          "locator": [
+            "假面世界",
+            "假面世界"
+          ]
+        },
+        {
+          "label": [
+            "生活是误解",
+            "Life as Misunderstanding"
+          ],
+          "summary": [
+            "作者把人生说成漫长的误解与假面舞会，脱衣也不会留下裸体，因为裸体属灵魂现象。",
+            "The author calls life a long misunderstanding and masquerade; undressing leaves no nakedness, since nakedness belongs to the soul."
+          ],
+          "unitId": "index_split_143.html",
+          "anchor": "一个人的生活，是一个长长的误解",
+          "nuance": [
+            "延伸至哲学的宗教与哲学的比喻，作者随即自问其成因却无答案。",
+            "Extends into philosophical-religious metaphor; the author asks its cause and gives no answer."
+          ],
+          "locator": [
+            "假面世界",
+            "假面世界"
+          ]
+        },
+        {
+          "label": [
+            "任何事物是共在",
+            "Any Thing Is a Coexistence"
+          ],
+          "summary": [
+            "作者由夜中一盏灯推想，任何事物都是一种共在，无我的存在它便无意义。",
+            "From a lamp at night the author muses that any thing is a coexistence; without my existence it would be meaningless."
+          ],
+          "unitId": "index_split_157.html",
+          "anchor": "任何事物都是一种共在。",
+          "nuance": [
+            "作者自称“一无所感”才想到此点，属夜中冥想而非论证。",
+            "He says he thought of it only when feeling nothing—nocturnal meditation, not argument."
+          ],
+          "locator": [
+            "共在",
+            "共在"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "title": [
+        "语言、伪装与无为",
+        "Language, Masks and Inaction"
+      ],
+      "relation": [
+        "表达即说谎，谦卑与无为成姿态",
+        "Expression as lie; humility and inaction as stance"
+      ],
+      "details": [
+        {
+          "label": [
+            "语言即祖国",
+            "Language as Homeland"
+          ],
+          "summary": [
+            "作者称自己没有政治感或社会感，却以葡萄牙语为祖国，憎恨劣质写作与现代词法改革。",
+            "The author claims no political or social sense, yet takes the Portuguese language as his homeland, hating bad writing and modern orthographic reform."
+          ],
+          "unitId": "index_split_142.html",
+          "anchor": "我的祖国就是葡萄牙语言。",
+          "nuance": [
+            "个人情感自白，非语言学论证；对“Y”改“I”的敌意属其立场。",
+            "Personal avowal, not linguistic argument; hostility to spelling reform is his stance."
+          ],
+          "locator": [
+            "语言政治",
+            "语言政治"
+          ]
+        },
+        {
+          "label": [
+            "词语的肉身",
+            "Words as Corporeal"
+          ],
+          "summary": [
+            "作者把词语视为可触的身体、可见的美，写作是因色情欲望质变而生的律动享受。",
+            "Words are touchable bodies and visible beauty; writing is rhythmic pleasure born of erotic desire transformed."
+          ],
+          "unitId": "index_split_142.html",
+          "anchor": "词语是可以触抚的身体，是可以看见的美女，是肉体的色情。",
+          "nuance": [
+            "作者以比喻自述创作欲，非对语言本质的定论。",
+            "A metaphor for creative desire, not a theory of language's nature."
+          ],
+          "locator": [
+            "语言政治",
+            "语言政治"
+          ]
+        },
+        {
+          "label": [
+            "双重说谎",
+            "Double Lie"
+          ],
+          "summary": [
+            "作者承认坦白是灵魂需求，却主张表达自己是“缘木求鱼”，感受与表达双重说谎。",
+            "Confession is a soul's need, yet expressing oneself is 'climbing a tree for fish'; feeling and expression both lie."
+          ],
+          "unitId": "index_split_145.html",
+          "anchor": "是你感受自己和表达自己的双重说谎。",
+          "nuance": [
+            "作者以反语提出，末尾“唯有忏悔”一句语气含混。",
+            "Offered ironically; the closing 'only confession' is ambiguous."
+          ],
+          "locator": [
+            "双重说谎",
+            "双重说谎"
+          ]
+        },
+        {
+          "label": [
+            "想象即御座",
+            "Imagination as Throne"
+          ],
+          "summary": [
+            "作者称不能成为而能想象是真正的御座，不能要求而能欲望是真正的皇冠。",
+            "The author says not being able to be but able to imagine is the true throne; not being able to demand but able to desire is the true crown."
+          ],
+          "unitId": "index_split_146.html",
+          "anchor": "不能成为什么，但能想象什么，这是真正的御座。",
+          "nuance": [
+            "自我安慰式的价值翻转，非行动学说。",
+            "A self-consoling inversion of values, not a doctrine of action."
+          ],
+          "locator": [
+            "御座与皇冠",
+            "御座与皇冠"
+          ]
+        },
+        {
+          "label": [
+            "越明白越无为",
+            "Clearer Sight, Less Action"
+          ],
+          "summary": [
+            "作者主张以无所谓对待自己的雄心与欲望，并称看得越明白越会无为。",
+            "The author advocates indifference toward ambition and desire, saying the clearer one sees, the more inactive one becomes."
+          ],
+          "unitId": "index_split_123.html",
+          "anchor": "越是看得明白，就越会无为",
+          "nuance": [
+            "属作者提出的美学与伦理姿态，非普遍结论。",
+            "An aesthetic and ethical stance proposed by the author, not a universal conclusion."
+          ],
+          "locator": [
+            "无为",
+            "无为"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "t1",
+      "to": "t5",
+      "label": [
+        "写作仪式自我加重",
+        "Writing ritual self-weights"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "原序的夜间写作设定与“永恒谶言”共同把写作描述为自我强化的仪式。",
+        "The nightly writing persona and the 'eternal prophecy' together frame writing as a self-reinforcing ritual."
+      ],
+      "unitIds": [
+        "index_split_001.html",
+        "index_split_003.html"
+      ]
+    },
+    {
+      "from": "t1",
+      "to": "t7",
+      "label": [
+        "译者说明与作者声音",
+        "Translator's notes vs authorial voice"
+      ],
+      "kind": "tension",
+      "explanation": [
+        "译后记交代小标题多为译者代拟，提示需区分作者声音与版本编排。",
+        "The afterword notes most subheadings are translator-supplied, flagging the need to distinguish authorial voice from editorial framing."
+      ],
+      "unitIds": [
+        "index_split_158.html"
+      ]
+    },
+    {
+      "from": "t2",
+      "to": "t4",
+      "label": [
+        "单调护佑亦可怕",
+        "Monotony shelters yet terrifies"
+      ],
+      "kind": "tension",
+      "explanation": [
+        "作者一面称被单调护佑，一面承认单调可怕，并称忙碌体面的单调更糟。",
+        "The author both feels sheltered by monotony and admits it is terrible, calling busy respectability the worst kind."
+      ],
+      "unitIds": [
+        "index_split_021.html",
+        "index_split_073.html"
+      ]
+    },
+    {
+      "from": "t3",
+      "to": "t6",
+      "label": [
+        "自我分裂与共在",
+        "Self-division and coexistence"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "“每个人是若干人”的殖民地式自我，与夜中推想的“任何事物是共在”构成呼应。",
+        "The colonial self where 'each person is several people' echoes the nocturnal thought that 'any thing is a coexistence.'"
+      ],
+      "unitIds": [
+        "index_split_017.html",
+        "index_split_157.html"
+      ]
+    },
+    {
+      "from": "t3",
+      "to": "t7",
+      "label": [
+        "自知不可行",
+        "Self-knowledge impossible"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "“有意识地不去了解自己”与“表达即双重说谎”都否定自我透明。",
+        "Consciously not knowing oneself and expression as double lie both deny self-transparency."
+      ],
+      "unitIds": [
+        "index_split_152.html",
+        "index_split_145.html"
+      ]
+    },
+    {
+      "from": "t4",
+      "to": "t6",
+      "label": [
+        "冷漠与忘却灵魂",
+        "Coldness and forgetting souls"
+      ],
+      "kind": "tension",
+      "explanation": [
+        "作者既称人与人冷漠源于忘记他人灵魂，又说不求被理解、被理解类似自我卖淫。",
+        "The author says coldness stems from forgetting others have souls, yet also refuses to be understood, calling it self-prostitution."
+      ],
+      "unitIds": [
+        "index_split_031.html",
+        "index_split_079.html"
+      ]
+    },
+    {
+      "from": "t5",
+      "to": "t7",
+      "label": [
+        "写作轻贱亦可除魔",
+        "Writing debases yet exorcises"
+      ],
+      "kind": "tension",
+      "explanation": [
+        "写作既是自我轻贱又像毒品无法停止，却又被说成除掉烦闷魔影的手段。",
+        "Writing is self-debasement and an unstoppable drug, yet also a means of removing the specter of ennui."
+      ],
+      "unitIds": [
+        "index_split_090.html",
+        "index_split_094.html"
+      ]
+    },
+    {
+      "from": "t2",
+      "to": "t7",
+      "label": [
+        "行动家与无为",
+        "Men of action vs inaction"
+      ],
+      "kind": "tension",
+      "explanation": [
+        "作者称世界属于麻木不仁的行动家，而又主张越明白越无为，两种价值并存。",
+        "The author says the world belongs to numb men of action, yet advocates that clearer sight yields inaction—two values coexist."
+      ],
+      "unitIds": [
+        "index_split_153.html",
+        "index_split_123.html"
+      ]
+    },
+    {
+      "from": "t5",
+      "to": "t6",
+      "label": [
+        "文学忽略生活",
+        "Literature ignores life"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "“文学是忽略生活最愉快的方式”与生活是漫长误解的假面舞会观相呼应。",
+        "'Literature is the pleasantest way of ignoring life' resonates with life as a long masquerade of misunderstanding."
+      ],
+      "unitIds": [
+        "index_split_155.html",
+        "index_split_143.html"
+      ]
+    },
+    {
+      "from": "t3",
+      "to": "t5",
+      "label": [
+        "书中人物的自我",
+        "Self as book's character"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "叙述者成为书中人物，与写作即退烧、写作即忘却的自我消解叙述相呼应。",
+        "The narrator becoming a book's character echoes writing as fever-breaking and as forgetting."
+      ],
+      "unitIds": [
+        "index_split_095.html",
+        "index_split_026.html"
+      ]
+    },
+    {
+      "from": "t2",
+      "to": "t6",
+      "label": [
+        "V先生与麻木",
+        "Mr. V and numbness"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "V先生既是生活符号，又被举为麻木行动家取胜的例证。",
+        "Mr. V is both a symbol of life and an example of the numb man of action winning."
+      ],
+      "unitIds": [
+        "index_split_008.html",
+        "index_split_153.html"
+      ]
+    },
+    {
+      "from": "t4",
+      "to": "t5",
+      "label": [
+        "内心旅行与孤独",
+        "Inner travel and solitude"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "孤独中的短暂占有与游历第八大洲的内在景观同属向内转化的体验。",
+        "The brief possession of solitude and the imagined eighth continent both turn experience inward."
+      ],
+      "unitIds": [
+        "index_split_074.html",
+        "index_split_067.html"
+      ]
+    }
+  ],
+  "coverage": {
+    "units": 161,
+    "characters": 123447,
+    "sha256": "7fdf8ae322b8d50df05f4aeaad7eb147e928b3b78807a08a9f68c04f62eb697e",
+    "batches": 3,
+    "anchors": 32
+  },
+  "generatedAt": "2026-12-15T10:12:09.926Z"
+}

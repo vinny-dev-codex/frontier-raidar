@@ -14,7 +14,8 @@ function searchableText(value: string) {
 
 function locateAnchor(anchorText: string, segments: TranscriptSegment[]) {
   const anchor = searchableText(anchorText);
-  if (anchor.split(" ").length < 4) return undefined;
+  const chineseCharacters = anchor.match(/\p{Script=Han}/gu)?.length ?? 0;
+  if (anchor.split(" ").length < 4 && chineseCharacters < 8) return undefined;
   const candidates: { ids: string[]; length: number }[] = [];
 
   for (let start = 0; start < segments.length; start += 1) {

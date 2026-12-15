@@ -1,0 +1,1009 @@
+{
+  "id": "protocols",
+  "question": [
+    "行为如何通过生理机制影响健康与表现？",
+    "How do behaviors shape health and performance?"
+  ],
+  "synopsis": [
+    "本书以睡眠为地基，串联运动、压力、营养、光、专注与个人成长七章；作者反复强调行为优先、证据分层、个体试验，并在机制推演与临床建议之间保持距离。",
+    "The book builds outward from sleep through exercise, stress, nutrition, light, focus and growth, insisting on behavior first, graded evidence, self-experimentation, and careful distance between mechanistic inference and clinical advice."
+  ],
+  "structure": [
+    "按本次提供的英文PDF阅读。正文依次为导言、睡眠、运动、压力控制、营养、光、专注与动机及学习、个人成长七章；后附参考文献和索引。图中页码均为本文件的PDF页序。",
+    "Based on the supplied English PDF. Introduction followed by seven chapters on sleep, exercise, stress control, nutrition, light, focus/motivation/learning, and personal growth, then references and index. Locators use PDF page order."
+  ],
+  "topics": [
+    {
+      "id": "sleep",
+      "title": [
+        "第1章 睡眠",
+        "Chapter 1 Sleep"
+      ],
+      "relation": [
+        "昼夜节律 · 睡眠结构",
+        "Circadian timing · sleep architecture"
+      ],
+      "details": [
+        {
+          "label": [
+            "醒后见光与时钟",
+            "Morning light and timing"
+          ],
+          "summary": [
+            "作者把醒后户外见光列为睡眠章节首项，用光照为昼夜节律提供时间线索。",
+            "The author starts with outdoor light after waking as a time cue for circadian rhythms."
+          ],
+          "unitId": "33",
+          "anchor": "Get morning sunlight in your eyes as soon as possible after waking.",
+          "nuance": [
+            "片段仅载协议开头，且明确窗、挡风玻璃与墨镜会影响效果；属作者方案。",
+            "Read in the context of the author's proposal and the limitations discussed in this passage."
+          ],
+          "locator": [
+            "PDF 第 33 页",
+            "PDF page 33"
+          ]
+        },
+        {
+          "label": [
+            "睡眠结构与阶段",
+            "Sleep architecture"
+          ],
+          "summary": [
+            "本章区分NREM与REM及其夜间循环，解释总时长之外，睡眠结构为何同样重要。",
+            "The chapter distinguishes NREM and REM cycles to discuss sleep architecture alongside total duration."
+          ],
+          "unitId": "70",
+          "anchor": "Cycling through N1, to N2, to N3, to REM sleep takes,\non average, about ninety minutes.",
+          "nuance": [
+            "作者称睡眠结构细节值得单独成书，本节为概述。",
+            "Read in the context of the author's proposal and the limitations discussed in this passage."
+          ],
+          "locator": [
+            "PDF 第 70 页",
+            "PDF page 70"
+          ]
+        },
+        {
+          "label": [
+            "体温与入睡",
+            "Temperature and sleep onset"
+          ],
+          "summary": [
+            "作者把核心体温变化与入睡联系起来，再由此讨论环境和体表散热。",
+            "The author connects core-temperature changes with sleep onset, then discusses the environment and heat loss."
+          ],
+          "unitId": "82",
+          "anchor": "To fall asleep our core body temperature needs to decrease by about 1 to 2\ndegrees.",
+          "nuance": [
+            "作者称体温与觉醒的关系是“必要但不充分”；理想环境温度约66至70华氏度。",
+            "Read in the context of the author's proposal and the limitations discussed in this passage."
+          ],
+          "locator": [
+            "PDF 第 82 页",
+            "PDF page 82"
+          ]
+        },
+        {
+          "label": [
+            "NSDR与清醒休息",
+            "NSDR and waking rest"
+          ],
+          "summary": [
+            "作者将NSDR描述为保持清醒的引导式深度放松，并讨论注意移动、呼吸和压力调节。",
+            "The author describes NSDR as guided relaxation while awake, linking attention, breathing and stress regulation."
+          ],
+          "unitId": "97",
+          "anchor": "NSDR is a modification of an ancient practice known as yoga nidra",
+          "nuance": [
+            "作者自述移除“意图”等灵性元素以便测量；关于脑与身体状态的科学证据被称为“规模小但在增长”",
+            "Read in the context of the author's proposal and the limitations discussed in this passage."
+          ],
+          "locator": [
+            "PDF 第 97 页",
+            "PDF page 97"
+          ]
+        },
+        {
+          "label": [
+            "咖啡因与证据边界",
+            "Caffeine and evidence"
+          ],
+          "summary": [
+            "作者提出调整咖啡因摄入时机的设想，同时明确其中一项延迟晨间咖啡因建议缺乏临床试验支持。",
+            "The author proposes changing caffeine timing while explicitly noting a lack of clinical trials for delaying morning caffeine."
+          ],
+          "unitId": "115",
+          "anchor": "It is also not supported by a clinical trial.",
+          "nuance": [
+            "作者自陈依据仅为机制性证据；同单元称该建议曾引发争议，并说若需运动前用咖啡因可违背之",
+            "Read in the context of the author's proposal and the limitations discussed in this passage."
+          ],
+          "locator": [
+            "PDF 第 115 页",
+            "PDF page 115"
+          ]
+        },
+        {
+          "label": [
+            "光照与内容刺激",
+            "Light and stimulation"
+          ],
+          "summary": [
+            "作者将睡前屏幕的影响拆成光照与互动内容的唤醒作用，提醒阅读时辨别两种路径。",
+            "The author separates screen light from the arousal of interactive content, offering two mechanisms to follow."
+          ],
+          "unitId": "128",
+          "anchor": "Technology, particularly interactive technology, stimulates\nour brains in a way that counters the calm",
+          "nuance": [
+            "基于2011年调查与2018年研究，作者自述比例为推测其延续；属建议非医嘱",
+            "Read in the context of the author's proposal and the limitations discussed in this passage."
+          ],
+          "locator": [
+            "PDF 第 128 页",
+            "PDF page 128"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "title": [
+        "第2章 运动",
+        "Chapter 2 Exercise"
+      ],
+      "relation": [
+        "刺激 → 恢复 → 适应",
+        "Stimulus → recovery → adaptation"
+      ],
+      "details": [
+        {
+          "label": [
+            "无唯一最佳模式",
+            "No single best mode"
+          ],
+          "summary": [
+            "作者明言没有唯一最佳训练方式，有效方案须能多年坚持且不耗尽精力。",
+            "The author states there is no one best way; an effective program must be sustainable for years without draining life."
+          ],
+          "unitId": "158",
+          "anchor": "there is no one best way to exercise",
+          "nuance": [
+            "方案可依年龄、体能、审美目标与日程调整。",
+            "Programs should be adapted to age, fitness, aesthetic goals and schedule."
+          ],
+          "locator": [
+            "PDF 第 158 页",
+            "PDF page 158"
+          ]
+        },
+        {
+          "label": [
+            "运动开启可塑性",
+            "Exercise opens plasticity"
+          ],
+          "summary": [
+            "作者称运动可直接促进神经可塑性，BDNF与儿茶酚胺短暂升高后留下数小时学习窗口。",
+            "The author says exercise directly facilitates neuroplasticity, with transient BDNF and catecholamine rises leaving a learning window."
+          ],
+          "unitId": "150",
+          "anchor": "Exercise can directly facilitate neuroplasticity",
+          "nuance": [
+            "以2011年老年人随机对照研究为据，窗口期属推论。",
+            "Based on a 2011 older-adult RCT; the window is inference."
+          ],
+          "locator": [
+            "PDF 第 150 页",
+            "PDF page 150"
+          ]
+        },
+        {
+          "label": [
+            "步行作为基础",
+            "Walking as base"
+          ],
+          "summary": [
+            "作者把每日约七千步且一万更佳作为基础目标，并主张餐后即走以放大益处。",
+            "He sets about 7,000 steps, with 10,000 better, as a base and urges post-meal walks to amplify benefits."
+          ],
+          "unitId": "160",
+          "anchor": "Seven thousand steps per day is a good goal",
+          "nuance": [
+            "步数为“好目标”，设备非必需；非个体化处方。",
+            "A 'good goal', not an individualized prescription; devices optional."
+          ],
+          "locator": [
+            "PDF 第 160 页",
+            "PDF page 160"
+          ]
+        },
+        {
+          "label": [
+            "渐进超负荷",
+            "Progressive overload"
+          ],
+          "summary": [
+            "作者强调肌肉须被推至极限并以渐进超负荷记录组次重量，否则难以持续进步。",
+            "He stresses muscles must be stressed to their limit with progressive overload and logged sets and loads."
+          ],
+          "unitId": "140",
+          "anchor": "to grow in strength and size, a muscle must be stressed to its\nlimit. This is known as progressive overload",
+          "nuance": [
+            "转述Mike Mentzer原则，作者后文称部分观点过时。",
+            "Transcribes a Mike Mentzer principle; he later calls parts outdated."
+          ],
+          "locator": [
+            "PDF 第 140 页",
+            "PDF page 140"
+          ]
+        },
+        {
+          "label": [
+            "强度与睡眠冲突",
+            "Intensity vs sleep"
+          ],
+          "summary": [
+            "作者称强度是关键变量，但高强度运动临近睡前可能破坏睡眠，需主动降调。",
+            "Intensity is the key variable, yet high-intensity work near bedtime can wreck sleep and must be dialed down."
+          ],
+          "unitId": "153",
+          "anchor": "The key variable seems to be the intensity of training",
+          "nuance": [
+            "作者承认有氧与抗阻之争仍存，部分机制证据来自动物。",
+            "He concedes the aerobic-vs-resistance debate continues and some mechanism evidence is animal-based."
+          ],
+          "locator": [
+            "PDF 第 153 页",
+            "PDF page 153"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stress",
+      "title": [
+        "第3章 压力控制",
+        "Chapter 3 Stress control"
+      ],
+      "relation": [
+        "觉醒强度 · 恢复能力",
+        "Arousal · capacity to recover"
+      ],
+      "details": [
+        {
+          "label": [
+            "压力阈值与目标",
+            "Threshold and goal"
+          ],
+          "summary": [
+            "作者主张学会即时降低压力反应，并周期性提高触发大量肾上腺素释放的主观阈值。",
+            "He proposes learning to lower stress responses in real time and periodically raising the subjective threshold for big adrenaline release."
+          ],
+          "unitId": "228",
+          "anchor": "increase our stress threshold",
+          "nuance": [
+            "作者框架；并说明压力无法完全消除。",
+            "An author's framework; he notes stress cannot be eliminated."
+          ],
+          "locator": [
+            "PDF 第 228 页",
+            "PDF page 228"
+          ]
+        },
+        {
+          "label": [
+            "跷跷板与呼吸杠杆",
+            "Seesaw and breath lever"
+          ],
+          "summary": [
+            "作者用PNS–SNS跷跷板解释觉醒，吸气降副交感、呼气升副交感，呼吸是唯一可即时意识调节的自主神经杠杆。",
+            "A PNS–SNS seesaw explains arousal: inhales lower parasympathetic tone, exhales raise it; breath is the one autonomic lever under immediate conscious control."
+          ],
+          "unitId": "234",
+          "anchor": "the one (and only!) component of it that is both autonomic",
+          "nuance": [
+            "“唯一”针对普适直接控制；生物反馈需大量训练。",
+            "'Only' means universally direct; biofeedback needs extensive training."
+          ],
+          "locator": [
+            "PDF 第 234 页",
+            "PDF page 234"
+          ]
+        },
+        {
+          "label": [
+            "生理性叹气",
+            "Physiological sigh"
+          ],
+          "summary": [
+            "长吸气、短促二次吸气、缓慢呼气可同时减慢心率、重建气体比例并调动情绪相关脑区。",
+            "A long inhale, short second inhale and slow exhale slow heart rate, reset gas balance and engage emotion-related brain regions."
+          ],
+          "unitId": "242",
+          "anchor": "a three-pronged tool to quickly",
+          "nuance": [
+            "作者未给出剂量式定时处方；肺泡表面张力解释属机制推论。",
+            "No dose-like timing is given; the alveolar tension account is mechanistic inference."
+          ],
+          "locator": [
+            "PDF 第 242 页",
+            "PDF page 242"
+          ]
+        },
+        {
+          "label": [
+            "冷暴露安全与机制",
+            "Cold exposure safety"
+          ],
+          "summary": [
+            "作者称冷暴露可提高压力阈值，但严禁跳水或与刻意过度通气合用，且有溺水风险。",
+            "Cold exposure may raise stress thresholds, but jumping in or pairing it with deliberate hyperventilation is strictly forbidden given drowning risk."
+          ],
+          "unitId": "257",
+          "anchor": "Never, ever jump or dive into very cold water.",
+          "nuance": [
+            "基于个案轶事；怀孕、患病者应避免，缺乏孕妇数据。",
+            "Based on anecdote; pregnancy and illness should be avoided, with no pregnancy data."
+          ],
+          "locator": [
+            "PDF 第 257 页",
+            "PDF page 257"
+          ]
+        },
+        {
+          "label": [
+            "NSDR与微冥想",
+            "NSDR and mini-meditation"
+          ],
+          "summary": [
+            "NSDR通过在不同感受间切换注意提高副交感张力，五分钟冥想则训练看见压力升起。",
+            "NSDR raises parasympathetic tone by shifting attention among sensations; five-minute meditation trains seeing stress arise."
+          ],
+          "unitId": "261",
+          "anchor": "NSDR belongs to a category of techniques that can be broadly thought of as self-directed relaxation.",
+          "nuance": [
+            "作者称其为独特脑状态、机制尚未完全命名；初期冥想可能反增焦虑。",
+            "A distinct brain state not fully named; early meditation may briefly raise anxiety."
+          ],
+          "locator": [
+            "PDF 第 261 页",
+            "PDF page 261"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nutrition",
+      "title": [
+        "第4章 营养",
+        "Chapter 4 Nutrition"
+      ],
+      "relation": [
+        "能量收支 · 营养质量",
+        "Energy balance · nutritional quality"
+      ],
+      "details": [
+        {
+          "label": [
+            "热量收支为底线",
+            "Calorie balance baseline"
+          ],
+          "summary": [
+            "作者以GLP-1药物说明体重取决于摄入相对代谢的热量，但强调营养健康不止热量。",
+            "The author uses GLP-1 drugs to stress body weight follows intake relative to metabolism, while health is more than calories."
+          ],
+          "unitId": "291",
+          "anchor": "how many calories we eat relative to how many we\nmetabolize matters",
+          "nuance": [
+            "药物证据被用于说明热量重要性，非全面营养结论。",
+            "Drug evidence is used to make the calorie point, not as a full nutrition verdict."
+          ],
+          "locator": [
+            "PDF 第 291 页",
+            "PDF page 291"
+          ]
+        },
+        {
+          "label": [
+            "蛋白与热量比",
+            "Protein-to-calorie ratio"
+          ],
+          "summary": [
+            "作者提出完全蛋白/热量比比较蛋白来源，鸡、鱼、贝类高，豆饭与花生酱面包低。",
+            "He proposes a complete-protein-to-calorie ratio: chicken, fish and shellfish high; rice-and-beans and peanut-butter bread low."
+          ],
+          "unitId": "295",
+          "anchor": "what I will refer to as the complete-protein-to-calorie ratio",
+          "nuance": [
+            "作者自创指标；植物蛋白可通过搭配满足，但较耗心力或热量。",
+            "An author-coined metric; plant proteins can meet needs via pairing but cost effort or calories."
+          ],
+          "locator": [
+            "PDF 第 295 页",
+            "PDF page 295"
+          ]
+        },
+        {
+          "label": [
+            "纤维来自蔬菜",
+            "Fiber from vegetables"
+          ],
+          "summary": [
+            "作者主张纤维主要来自蔬菜而非淀粉，并称纤维可减缓葡萄糖吸收、增加饱腹。",
+            "He wants most fiber from vegetables rather than starch, saying fiber slows glucose absorption and aids satiety."
+          ],
+          "unitId": "306",
+          "anchor": "Look to get most of your fiber from vegetables",
+          "nuance": [
+            "需充分咀嚼并留意个体耐受。",
+            "Chew well and watch individual tolerance."
+          ],
+          "locator": [
+            "PDF 第 306 页",
+            "PDF page 306"
+          ]
+        },
+        {
+          "label": [
+            "糖非毒药但精制需限",
+            "Sugar not poison"
+          ],
+          "summary": [
+            "作者否定“糖是毒药”，称果蔬与全脂奶天然糖可占多数，但精制糖应大幅限制。",
+            "He rejects 'sugar is poison', allowing natural sugars from produce and whole milk while sharply limiting refined sugar."
+          ],
+          "unitId": "307",
+          "anchor": "Maybe you’ve heard that “sugar is poison.” This is not true",
+          "nuance": [
+            "仍称过量精制糖与代谢和心理健康问题相关。",
+            "Excess refined sugar is still linked to metabolic and mental-health problems."
+          ],
+          "locator": [
+            "PDF 第 307 页",
+            "PDF page 307"
+          ]
+        },
+        {
+          "label": [
+            "发酵食品与证据边界",
+            "Fermented foods and limits"
+          ],
+          "summary": [
+            "作者引36人10周研究称发酵食品降低炎症指标、提升微生物多样性，但外推需谨慎。",
+            "He cites a 36-person, 10-week study showing fermented foods lowered inflammation markers and raised microbial diversity, urging caution in extrapolation."
+          ],
+          "unitId": "357",
+          "anchor": "a significant decrease in nineteen markers of inflammation",
+          "nuance": [
+            "样本小；与情绪关联处作者明确为相关非因果。",
+            "Small sample; mood links are explicitly correlation, not causation."
+          ],
+          "locator": [
+            "PDF 第 357 页",
+            "PDF page 357"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "title": [
+        "第5章 光",
+        "Chapter 5 Light"
+      ],
+      "relation": [
+        "类型 × 强度 × 时长 × 时机",
+        "Type × intensity × duration × timing"
+      ],
+      "details": [
+        {
+          "label": [
+            "光作为剂量",
+            "Light as dose"
+          ],
+          "summary": [
+            "作者主张光效应取决于类型、强度、时长与时机，故晨光有益而睡前强LED光有干扰。",
+            "Light effects depend on type, intensity, duration and timing, so morning light helps while strong pre-bed LEDs disrupt."
+          ],
+          "unitId": "366",
+          "anchor": "the effects of light depend on the type, intensity, duration, and timing of its delivery",
+          "nuance": [
+            "作者自设类比框架；具体效应多来自动物模型或概述。",
+            "An author's analogy; specific effects often come from animal models or overviews."
+          ],
+          "locator": [
+            "PDF 第 366 页",
+            "PDF page 366"
+          ]
+        },
+        {
+          "label": [
+            "SCN与ipRGCs",
+            "SCN and ipRGCs"
+          ],
+          "summary": [
+            "作者称SCN是主昼夜节律钟，视网膜黑视素神经节细胞感知低太阳角度光并向SCN传递时间信息。",
+            "The SCN is the master circadian clock; retinal melanopsin ganglion cells sense low-sun-angle light and signal time to the SCN."
+          ],
+          "unitId": "38",
+          "anchor": "the SCN is the master circadian clock: the structure that coordinates the activities of all our cells and organs",
+          "nuance": [
+            "必要/充分性证据主要来自啮齿类，人类证据来自肿瘤病例。",
+            "Necessity/sufficiency evidence is mostly rodent; human evidence from tumor cases."
+          ],
+          "locator": [
+            "PDF 第 38 页",
+            "PDF page 38"
+          ]
+        },
+        {
+          "label": [
+            "晨间强光剂量",
+            "Morning light dosing"
+          ],
+          "summary": [
+            "作者给出晴朗日至少十分钟、多云二十分钟、阴天三十分钟的经验法则，玻璃会滤除所需波长。",
+            "He offers rules of thumb: at least 10 min on clear mornings, 20 cloudy, 30 overcast; glass filters needed wavelengths."
+          ],
+          "unitId": "374",
+          "anchor": "On clear mornings shoot\nfor a minimum of ten minutes",
+          "nuance": [
+            "作者自述仅为经验法则，受季节、天气、地点影响。",
+            "A rule of thumb affected by season, weather and location."
+          ],
+          "locator": [
+            "PDF 第 374 页",
+            "PDF page 374"
+          ]
+        },
+        {
+          "label": [
+            "夜间强光与大型队列",
+            "Night light and cohorts"
+          ],
+          "summary": [
+            "作者引UK Biobank 88,905人数据称夜间最亮者全因死亡风险高至34%，但属观察性关联。",
+            "Citing 88,905 UK Biobank participants, he says those with the brightest nights had up to 34% higher all-cause mortality, an observational association."
+          ],
+          "unitId": "395",
+          "anchor": "88,905 people enrolled in the UK Biobank",
+          "nuance": [
+            "仅一周光照数据，作者自认不能推因果。",
+            "Only one week of light data; the author says causation cannot be inferred."
+          ],
+          "locator": [
+            "PDF 第 395 页",
+            "PDF page 395"
+          ]
+        },
+        {
+          "label": [
+            "皮肤晒光与UV双重性",
+            "Skin, UV and tradeoffs"
+          ],
+          "summary": [
+            "作者主张每周至少三次二十分钟皮肤晒光，但强调避免晒伤，并承认化学防晒争议。",
+            "He advises at least three 20-minute skin sun sessions weekly but stresses avoiding sunburn and concedes sunscreen debate."
+          ],
+          "unitId": "397",
+          "anchor": "at least three times per week",
+          "nuance": [
+            "作者披露与Le Rub存在股份关系。",
+            "The author discloses an equity interest in Le Rub."
+          ],
+          "locator": [
+            "PDF 第 397 页",
+            "PDF page 397"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "focus",
+      "title": [
+        "第6章 专注、动机与学习",
+        "Chapter 6 Focus, motivation and learning"
+      ],
+      "relation": [
+        "注意 → 练习 → 休息巩固",
+        "Attention → practice → consolidation"
+      ],
+      "details": [
+        {
+          "label": [
+            "觉醒倒U与心流边界",
+            "Arousal and flow limits"
+          ],
+          "summary": [
+            "作者称自主唤醒与学习呈倒U形，心流是在已掌握技能上的自动化执行，不触发可塑性。",
+            "Arousal and learning follow an inverted U; flow automates already-learned skills and does not trigger plasticity."
+          ],
+          "unitId": "435",
+          "anchor": "We don’t learn in flow states, we implement what we already learned",
+          "nuance": [
+            "作者也承认心流对表现有用，学习仍需练习。",
+            "He still values flow for performance; learning still needs practice."
+          ],
+          "locator": [
+            "PDF 第 435 页",
+            "PDF page 435"
+          ]
+        },
+        {
+          "label": [
+            "注意力限定回路",
+            "Attention limits circuits"
+          ],
+          "summary": [
+            "Merzenich实验显示仅被注意力分配所涉回路发生变化，单纯经验不足以产生神经可塑性。",
+            "Merzenich's work shows only circuits receiving attention change; mere exposure is insufficient for plasticity."
+          ],
+          "unitId": "436",
+          "anchor": "Learning-associated brain plasticity only occurs\nin the circuits associated with where our attention is placed",
+          "nuance": [
+            "相关实验多在成年猴并奖励特定辨别任务。",
+            "Experiments were mostly adult monkeys rewarded on specific discrimination tasks."
+          ],
+          "locator": [
+            "PDF 第 436 页",
+            "PDF page 436"
+          ]
+        },
+        {
+          "label": [
+            "错误即可塑信号",
+            "Errors as plasticity signal"
+          ],
+          "summary": [
+            "作者主张真正尝试产生的错误是神经可塑信号；若已熟练，神经系统不会改变。",
+            "Errors from genuine attempts are neuroplasticity signals; once skilled, the nervous system stops changing."
+          ],
+          "unitId": "485",
+          "anchor": "Embrace the fact that errors are an essential trigger for learning.",
+          "nuance": [
+            "作者承认存在不依赖错误的可塑形式，如奖赏预测误差与创伤。",
+            "He allows error-free plasticity forms such as reward prediction error and trauma."
+          ],
+          "locator": [
+            "PDF 第 485 页",
+            "PDF page 485"
+          ]
+        },
+        {
+          "label": [
+            "15%错误率金区",
+            "15% error Goldilocks zone"
+          ],
+          "summary": [
+            "模拟研究显示约85%准确率即15%错误率时训练进步最快，宜动态调整难度。",
+            "Simulations show fastest progress near 85% accuracy (15% error); difficulty should be adjusted dynamically."
+          ],
+          "unitId": "490",
+          "anchor": "training progressed much faster when the level of difficulty set was associated with an accuracy rate of about 85 percent",
+          "nuance": [
+            "作者明示为量化建模结果，15%只是近似值。",
+            "He notes this is quantitative modeling; 15% is approximate."
+          ],
+          "locator": [
+            "PDF 第 490 页",
+            "PDF page 490"
+          ]
+        },
+        {
+          "label": [
+            "微休息与学习后睡眠",
+            "Micro-rests and sleep"
+          ],
+          "summary": [
+            "学习回合中插入不碰手机的短休息可加速回路回放，学习当晚的睡眠完成图式建构。",
+            "Short phone-free breaks during learning speed circuit replay, and that night's sleep consolidates schemas."
+          ],
+          "unitId": "494",
+          "anchor": "Short breaks of five to thirty seconds during a learning bout in which you do nothing at all",
+          "nuance": [
+            "证据样本有限；机制回放多为假说性解释。",
+            "Limited samples; replay mechanism is largely hypothetical."
+          ],
+          "locator": [
+            "PDF 第 494 页",
+            "PDF page 494"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "title": [
+        "第7章 个人成长",
+        "Chapter 7 Personal growth"
+      ],
+      "relation": [
+        "自我观察 · 情绪 · 人际",
+        "Self-observation · emotions · relationships"
+      ],
+      "details": [
+        {
+          "label": [
+            "系统观察自己",
+            "Systematic self-observer"
+          ],
+          "summary": [
+            "作者在结尾强调尊重个体差异，方法应以系统观察自己、记录结果并一次调整一个变量来定制。",
+            "He closes by urging customization through systematic self-observation, logging results and changing one variable at a time."
+          ],
+          "unitId": "544",
+          "anchor": "The right way to do that—the scientific approach that is—is to become a systematic observer of you.",
+          "nuance": [
+            "作者自称个性化科学方法，非验证性建议；生活即实验室。",
+            "A self-described personalized scientific method, not validated advice; life is the lab."
+          ],
+          "locator": [
+            "PDF 第 544 页",
+            "PDF page 544"
+          ]
+        },
+        {
+          "label": [
+            "外在角色与内在对齐",
+            "Outward and inner alignment"
+          ],
+          "summary": [
+            "作者认为外在角色要求履行、内在生活要求选择，二者冲突时更耗能量并引发反刍。",
+            "Outward roles demand performance while inner life demands choice; conflict drains energy and fuels rumination."
+          ],
+          "unitId": "518",
+          "anchor": "When our outward and inner lives are aligned, life is good. When they conflict,",
+          "nuance": [
+            "一般性描述，未给出可量化证据。",
+            "A general description without quantified evidence."
+          ],
+          "locator": [
+            "PDF 第 518 页",
+            "PDF page 518"
+          ]
+        },
+        {
+          "label": [
+            "状态性感恩需培养",
+            "State gratitude must be cultivated"
+          ],
+          "summary": [
+            "作者称多数人的感恩属需主动培养的状态，不默认出现；可想象他人获助的故事来练习。",
+            "Gratitude is mostly a state to cultivate, not a default; imagining others receiving help can serve as practice."
+          ],
+          "unitId": "522",
+          "anchor": "state gratitude needs to be cultivated intentionally. It does not emerge by default.",
+          "nuance": [
+            "研究者区分状态与特质感恩；“可能同样有效”属推测。",
+            "Researchers distinguish state and trait gratitude; 'likely as effective' is speculation."
+          ],
+          "locator": [
+            "PDF 第 522 页",
+            "PDF page 522"
+          ]
+        },
+        {
+          "label": [
+            "切换成本与仪式",
+            "Switch cost and ritual"
+          ],
+          "summary": [
+            "作者称任务切换可使表现下降约15%至40%，可随时重复的仪式比单纯自我对话更有效。",
+            "Task switching can cut performance by 15–40%; a repeatable ritual beats self-talk alone."
+          ],
+          "unitId": "525",
+          "anchor": "what works best is what can be ritualized, not necessarily the specific thoughts or actions",
+          "nuance": [
+            "综合多本著作与研究，未列具体对照试验。",
+            "Synthesizes several books and studies without listing specific controlled trials."
+          ],
+          "locator": [
+            "PDF 第 525 页",
+            "PDF page 525"
+          ]
+        },
+        {
+          "label": [
+            "哀伤是奖赏缺口",
+            "Grief as reward gap"
+          ],
+          "summary": [
+            "作者称哀伤是奖赏预期回路断裂，回避与“如果当初”式反事实思维会延长哀伤。",
+            "Grief is a break in reward-expectation circuitry; avoidance and what-if counterfactuals prolong it."
+          ],
+          "unitId": "540",
+          "anchor": "grief is akin to searching for a reward that never arrives",
+          "nuance": [
+            "基于23名女性脑成像研究；作者明确不能替代专业治疗。",
+            "Based on a 23-woman imaging study; the author says it cannot replace professional treatment."
+          ],
+          "locator": [
+            "PDF 第 540 页",
+            "PDF page 540"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "sleep",
+      "to": "light",
+      "label": [
+        "晨光锚定时钟",
+        "Morning light anchors the clock"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "睡眠章首项协议即醒后见光，光章再展开SCN、ipRGCs与晨间强光剂量，二者是同一机制的两级表述，见PDF页33、38、374。",
+        "Sleep's first protocol is post-waking light; the Light chapter expands SCN, ipRGCs and morning dosing—two levels of one mechanism (PDF pages 33, 38, 374)."
+      ],
+      "unitIds": [
+        "33",
+        "38",
+        "374"
+      ]
+    },
+    {
+      "from": "sleep",
+      "to": "exercise",
+      "label": [
+        "睡眠不足先减量",
+        "Sleep debt trims training"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "运动章明确仅少睡一两小时可训练但勿过猛，连续两夜很差则先恢复睡眠；与睡眠作为地基的主张相互印证，见PDF页27、214。",
+        "Exercise says to train lightly after one or two short nights but recover sleep after two very bad nights, echoing sleep-as-foundation (PDF pages 27, 214)."
+      ],
+      "unitIds": [
+        "27",
+        "214"
+      ]
+    },
+    {
+      "from": "stress",
+      "to": "sleep",
+      "label": [
+        "皮质醇时序共享",
+        "Shared cortisol timing"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "压力章主张晨间堆叠晨光、运动、咖啡因提高皮质醇并在夜间压低，与睡眠章夜间避强光、避咖啡因的建议指向同一节律，见PDF页268、115。",
+        "Stress stacks morning light, exercise and caffeine to raise cortisol and lower it at night, aligning with sleep's night-light and caffeine advice (PDF pages 268, 115)."
+      ],
+      "unitIds": [
+        "268",
+        "115"
+      ]
+    },
+    {
+      "from": "exercise",
+      "to": "focus",
+      "label": [
+        "运动后开窗",
+        "Post-exercise window"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "运动章称运动后数小时存在学习窗口，专注章建议冷暴露后再学习、并称运动提升儿茶酚胺与BDNF，见PDF页150、453。",
+        "Exercise claims a post-workout learning window; Focus advises learning after cold exposure and cites exercise-driven catecholamines and BDNF (PDF pages 150, 453)."
+      ],
+      "unitIds": [
+        "150",
+        "453"
+      ]
+    },
+    {
+      "from": "nutrition",
+      "to": "exercise",
+      "label": [
+        "热量与训练量匹配",
+        "Calories match training"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "运动章称增肌仅需每日多摄入约200–400千卡并估维持热量，营养章主张运动日应增加清洁淀粉而非脂肪，见PDF页193、353。",
+        "Exercise says hypertrophy needs only 200–400 kcal extra daily and estimates maintenance; Nutrition says training days should add clean starch, not fat (PDF pages 193, 353)."
+      ],
+      "unitIds": [
+        "193",
+        "353"
+      ]
+    },
+    {
+      "from": "focus",
+      "to": "sleep",
+      "label": [
+        "学习当晚的睡眠",
+        "That night's sleep"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "专注章把学习后睡眠列为抗遗忘步骤，睡眠章描述睡眠中快速回放与REM情绪卸载，构成同一巩固链条，见PDF页492、494。",
+        "Focus lists post-learning sleep as an anti-forgetting step; Sleep describes rapid replay and REM emotional offloading—one consolidation chain (PDF pages 492, 494)."
+      ],
+      "unitIds": [
+        "492",
+        "494"
+      ]
+    },
+    {
+      "from": "growth",
+      "to": "focus",
+      "label": [
+        "心智游走与注意力",
+        "Mind wandering vs attention"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "专注章指出注意力决定可塑性回路，成长章引Killingsworth的实时取样称约半数清醒时间心不在焉，建议以当下锚定觉察替代，见PDF页436、510。",
+        "Focus says attention gates plasticity circuits; Growth cites experience-sampling that minds wander nearly half of waking life, proposing present-tethered awareness (PDF pages 436, 510)."
+      ],
+      "unitIds": [
+        "436",
+        "510"
+      ]
+    },
+    {
+      "from": "light",
+      "to": "stress",
+      "label": [
+        "光疗与SAD证据",
+        "Light therapy and SAD"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "光章引小样本自评问卷称晨间一万lux光缓解季节性情感障碍，压力章也把晨光列为晨间皮质醇杠杆，二者同源但强度不同，见PDF页381、274。",
+        "Light cites small self-report data that 10,000-lux morning light eases seasonal affective disorder; Stress lists morning light among cortisol levers—same source, different evidence strength (PDF pages 381, 274)."
+      ],
+      "unitIds": [
+        "381",
+        "274"
+      ]
+    },
+    {
+      "from": "nutrition",
+      "to": "growth",
+      "label": [
+        "超加工与情绪关联",
+        "Ultra-processed and mood"
+      ],
+      "kind": "connection",
+      "explanation": [
+        "营养章称超加工食品与抑郁等相关，成长章聚焦反刍与心不在焉对情绪的作用，两条路径并未被作者合并为因果，见PDF页309、510。",
+        "Nutrition links ultra-processed foods to depression; Growth focuses on rumination and mind wandering. The author does not merge them into a causal claim (PDF pages 309, 510)."
+      ],
+      "unitIds": [
+        "309",
+        "510"
+      ]
+    },
+    {
+      "from": "stress",
+      "to": "focus",
+      "label": [
+        "冷暴露跨章出现",
+        "Cold exposure across chapters"
+      ],
+      "kind": "tension",
+      "explanation": [
+        "压力章把冷暴露作为提高压力阈值的主要工具并警告过度通气，专注章却建议在冷暴露之后而非之中学习，说明同一工具在不同章节被赋予不同用途和限制，见PDF页246、453。",
+        "Stress makes cold exposure a main threshold-raising tool and warns about hyperventilation; Focus says learn after, not during, cold exposure—same tool, different use and limits (PDF pages 246, 453)."
+      ],
+      "unitIds": [
+        "246",
+        "453"
+      ]
+    }
+  ],
+  "coverage": {
+    "units": 767,
+    "characters": 1443548,
+    "sha256": "161e02fe7e08e797f49467eb611635946fe3dfe2d26f4886d5321716c84265dc",
+    "batches": 27,
+    "anchors": 36
+  },
+  "generatedAt": "2026-12-15T10:16:40.480Z"
+}

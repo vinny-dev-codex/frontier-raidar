@@ -1,5 +1,6 @@
 import { createServiceSupabaseClient } from "../src/lib/supabase";
 import { translateEvidenceBatchToChinese } from "../src/lib/translation";
+import { getSource } from "../src/lib/sources";
 
 const itemId = process.argv[2];
 
@@ -7,6 +8,9 @@ async function main() {
   if (!itemId) throw new Error("Usage: npm run translate:evidence -- <knowledge-item-uuid>");
   const database = createServiceSupabaseClient();
   if (!database) throw new Error("Supabase service credentials are not configured.");
+  const { data: item, error: itemError } = await database.from("knowledge_items").select("source_id").eq("id", itemId).single();
+  if (itemError) throw itemError;
+  const sourceLanguage = getSource(item.source_id)?.captionLanguage;
 
   const { data: evidence, error } = await database
     .from("evidence")
@@ -31,7 +35,7 @@ async function main() {
 
   const usage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
   for (const row of pending) {
-    const result = await translateEvidenceBatchToChinese([{ id: row.id, quote: row.quote }]);
+    const result = await translateEvidenceBatchToChinese([{ id: row.id, quote: row.quote }], sourceLanguage);
     const { error: saveError } = await database.from("evidence_translations").upsert(
       { evidence_id: row.id, translation_zh: result.translations.get(row.id)!, model: result.model },
       { onConflict: "evidence_id" },

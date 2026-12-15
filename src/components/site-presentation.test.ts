@@ -14,7 +14,7 @@ afterEach(() => { cleanup(); localStorage.clear(); setReadingLanguage("zh"); });
 it("orders the renamed navigation and removes the site-wide footer", () => {
   const { container } = render(createElement(AppShell, null, "Page content"));
   const navigation = screen.getByRole("navigation", { name: "主导航" });
-  expect(within(navigation).getAllByRole("link").map(el => el.textContent)).toEqual(["播客", "文章", "来源"]);
+  expect(within(navigation).getAllByRole("link").map(el => el.textContent)).toEqual(["播客", "文章", "读书", "来源"]);
   expect(container.querySelector("footer")).toBeNull();
 });
 

@@ -7,6 +7,7 @@ import { setReadingLanguage, useReadingLanguage } from "./reading-language";
 const navItems = [
   { href: "/", zh: "播客", en: "Podcasts" },
   { href: "/longform", zh: "文章", en: "Articles" },
+  { href: "/books", zh: "读书", en: "Books" },
   { href: "/sources", zh: "来源", en: "Sources" },
 ];
 

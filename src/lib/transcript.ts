@@ -195,10 +195,12 @@ async function fetchCaptionTracks(videoId: string) {
   return captionTracks(webPayload);
 }
 
-export async function fetchYouTubeCaptionsTemporarily(videoId: string) {
+export async function fetchYouTubeCaptionsTemporarily(videoId: string, language?: string) {
   if (!/^[\w-]{11}$/.test(videoId)) throw new Error("Transcript fetch failed: invalid YouTube video ID.");
   const tracks = await fetchCaptionTracks(videoId);
-  const track = tracks.filter((candidate) => candidate.baseUrl).toSorted((a, b) => captionPriority(a) - captionPriority(b))[0];
+  const track = tracks.filter((candidate) => candidate.baseUrl
+    && (!language || candidate.languageCode?.split("-")[0] === language))
+    .toSorted((a, b) => captionPriority(a) - captionPriority(b))[0];
   if (!track?.baseUrl) return undefined;
 
   const captionUrl = new URL(track.baseUrl);

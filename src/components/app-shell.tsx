@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AsciiShark } from "./ascii-shark";
 import { NavLinks } from "./nav-links";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -12,6 +13,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link className="brand" href="/">
             Frontier Radar
           </Link>
+          <AsciiShark />
         </div>
         <NavLinks />
       </header>
