@@ -10,7 +10,6 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
   const en = locale === "en";
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("all");
-  const [sort, setSort] = useState("newest");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
@@ -51,11 +50,8 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
         .toLowerCase();
       return text.includes(normalized);
     });
-    return filtered.toSorted((a, b) => {
-      if (sort === "source") return a.sourceName.localeCompare(b.sourceName);
-      return b.publishedAt.localeCompare(a.publishedAt);
-    });
-  }, [favorites, favoritesOnly, items, query, sort, source]);
+    return filtered.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  }, [favorites, favoritesOnly, items, query, source]);
 
   return (
     <div lang={en ? "en" : "zh-CN"}>
@@ -76,13 +72,6 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
             {sources.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
-        <label>
-          {en ? "Sort" : "排序"}
-          <select onChange={(event) => setSort(event.target.value)} value={sort}>
-            <option value="newest">{en ? "Newest" : "最新发布"}</option>
-            <option value="source">{en ? "Source name" : "来源名称"}</option>
-          </select>
-        </label>
         <label className="checkbox-label">
           <input checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} type="checkbox" />
           {en ? "Saved only" : "只看收藏"}
@@ -93,7 +82,6 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
           setQuery("");
           setSource("all");
           setFavoritesOnly(false);
-          setSort("newest");
         }} type="button">{en ? "Clear filters" : "清除筛选"}</button>
       </div>
       <div className="item-list">

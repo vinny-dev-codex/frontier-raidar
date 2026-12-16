@@ -28,8 +28,9 @@
   opacity: 0.65;
 }
 
-.control:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+:global(.main-nav) .control:is(:hover, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
   opacity: 1;
 }
 
