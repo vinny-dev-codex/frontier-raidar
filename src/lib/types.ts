@@ -40,6 +40,7 @@ export type TranscriptSource = {
 
 export type Evidence = {
   id: string;
+  anchorId?: string;
   relation: EvidenceRelation;
   locator: string;
   speaker: string;

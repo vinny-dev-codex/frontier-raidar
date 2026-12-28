@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ReadingActions } from "./reading-actions";
+import { LocalLongformSave } from "./local-longform-save";
 import { ComparisonTable, KnowledgeTree } from "./visuals";
 import { useReadingLanguage } from "./reading-language";
 import { LONGFORM_CARDS, LONGFORM_CATEGORIES, LONGFORM_PUBLICATION_DATES, LONGFORM_SOURCES, type LongformCard, type LongformCategory } from "@/lib/longform";
@@ -114,7 +114,7 @@ function ArticleCard({ card, locale }: { card: LongformCard; locale: "zh" | "en"
       </div>
       <div className="item-card-title-row">
         <h2 lang={english ? "en" : "zh-CN"}>{english ? card.originalTitle : card.title.zh}</h2>
-        <ReadingActions itemId={`longform-${card.id}`} locale={locale} compact />
+        <LocalLongformSave itemId={`longform-${card.id}`} locale={locale} compact />
       </div>
       <p><CardText>{card.summary[locale]}</CardText></p>
       <div className="tag-list" aria-label={english ? "Topics" : "主题标签"}><span>{category.label[locale]}</span><span>{card.kind[locale]}</span></div>

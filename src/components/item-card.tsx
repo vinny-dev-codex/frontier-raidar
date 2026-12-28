@@ -21,7 +21,7 @@ export function ItemCard({ item, locale = "zh" }: { item: KnowledgeItemSummary; 
         <h2>
           <Link href={itemHref}>{knowledgeTitle(item, locale)}</Link>
         </h2>
-        <ReadingActions compact itemId={item.id} locale={locale} />
+        {item.status === "ready" && !item.isDemo && <ReadingActions compact itemId={item.id} locale={locale} />}
       </div>
       <StatusBadge status={item.status} locale={locale} />
       {item.status === "ready" ? (

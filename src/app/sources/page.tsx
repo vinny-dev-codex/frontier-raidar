@@ -17,7 +17,7 @@ export default function SourcesPage() {
       <div className="source-list">
         {SOURCES.map((source) => (
           <article className="source-card" key={source.id}>
-            <VideoSourceTopline priority={source.priority} phase={source.phase} category={source.category} />
+            <VideoSourceTopline category={source.category} />
             <h2><a href={source.homepage} target="_blank" rel="noreferrer">{source.name}</a></h2>
             <VideoSourceDescription id={source.id} category={source.category} />
           </article>

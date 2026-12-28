@@ -32,13 +32,13 @@ it("shows a count and channel descriptions without production metadata or statis
   }
 });
 
-it("shows five editorial themes and translates priority labels and categories", () => {
+it("shows five editorial themes and translates source categories", () => {
   render(createElement(SourcesPage));
   expect(within(screen.getByRole("region", { name: "制作偏好" })).getAllByRole("listitem")).toHaveLength(5);
   act(() => setReadingLanguage("en"));
   expect(within(screen.getByRole("region", { name: "Editorial preferences" })).getAllByRole("listitem")).toHaveLength(5);
   const video = screen.getByRole("region", { name: "Video knowledge card sources" });
-  expect(within(video).getByText("Priority 1")).toBeTruthy();
+  expect(within(video).queryByText("Priority 1")).toBeNull();
   expect(within(video).getByText("Psychology and decision-making")).toBeTruthy();
   for (const source of SOURCES) expect(SOURCE_CATEGORY_LABELS[source.category]).toBeTruthy();
 });

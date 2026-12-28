@@ -4,6 +4,7 @@ import publishedTitles from "./published-title-translations.json";
 import type { Claim, EnglishLocalization, Evidence, KnowledgeItem, KnowledgeItemSummary, PlatformVersion, TranscriptSource } from "./types";
 
 type EvidenceRow = {
+  id: string;
   evidence_code: string;
   relation: Evidence["relation"];
   locator: string;
@@ -101,6 +102,7 @@ function mapItem(row: ItemRow): KnowledgeItem {
       assessmentZh: claim.assessment_zh,
       evidence: list(claim.evidence).map((evidence) => ({
         id: evidence.evidence_code,
+        anchorId: evidence.id,
         relation: evidence.relation,
         locator: evidence.locator,
         speaker: evidence.speaker,
@@ -176,11 +178,14 @@ export async function loadLiveItems() {
 // List pages never need evidence, analyses, graphs, or full English card bodies.
 export const SUMMARY_SELECT = "id,title,source_id,kind,status,published_at,canonical_url,summary_zh,unavailable_reason_zh,tags,people,companies,terms,sources(name),knowledge_item_localizations(locale,summary:content->>summary,tags:content->tags,titles:content->titles)";
 
-export async function loadLiveSummaries(): Promise<KnowledgeItemSummary[]> {
+export async function loadLiveSummaries(timeoutMs = 6_000, ids?: string[], signal?: AbortSignal): Promise<KnowledgeItemSummary[]> {
+  if (ids?.length === 0) return [];
   const client = createPublicSupabaseClient();
   if (!client) throw new Error("Supabase is not configured.");
-  const { data, error } = await client.from("knowledge_items").select(SUMMARY_SELECT)
-    .order("published_at", { ascending: false }).abortSignal(AbortSignal.timeout(6_000));
+  const query = client.from("knowledge_items").select(SUMMARY_SELECT);
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const { data, error } = await (ids ? query.in("id", ids).eq("status", "ready") : query.order("published_at", { ascending: false }))
+    .abortSignal(signal ? AbortSignal.any([signal, timeout]) : timeout);
   if (error) throw error;
   return list<ItemRow>(data as unknown as ItemRow[]).map((row) => {
     const english = list(row.knowledge_item_localizations).find(entry => entry.locale === "en");
@@ -188,11 +193,11 @@ export async function loadLiveSummaries(): Promise<KnowledgeItemSummary[]> {
   });
 }
 
-export async function loadLiveItem(id: string): Promise<KnowledgeItem | null> {
+export async function loadLiveItem(id: string, timeoutMs = 6_000): Promise<KnowledgeItem | null> {
   const client = createPublicSupabaseClient();
   if (!client) throw new Error("Supabase is not configured.");
   const { data, error } = await client.from("knowledge_items").select(SELECT).eq("id", id)
-    .abortSignal(AbortSignal.timeout(6_000)).maybeSingle();
+    .abortSignal(AbortSignal.timeout(timeoutMs)).maybeSingle();
   if (error) throw error;
   return data ? mapItem(data as ItemRow) : null;
 }

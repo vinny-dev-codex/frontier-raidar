@@ -146,3 +146,33 @@ npm run discover
 - 哲学、人生选择与社会机制
 
 每周二、周五（新加坡时间）各有一次跨主题探索机会，**每天最多一张探索卡，每周最多两张，并计入每日两张的总额度**。探索优先检查不同来源的较新候选，最多筛三篇；主主题可以完全超出五条主线。优先选能解释陌生机制、用证据挑战常见判断，或带来跨学科、跨文化视角的内容。内容本身有启发即可。制卡应交代原文证据、适用范围和有依据的不同解释。当天找不到合格探索内容时，剩余额度照常用于主线。
+### Codex 本地账号原型
+
+在 PowerShell 中从当前工作区启动独立预览。Next.js 的构建目录保留在当前工作区内，预览账号数据库放在 E 盘。
+
+```powershell
+$previewDirectory = 'E:\AI\Temp\frontier-account-check'
+New-Item -ItemType Directory -Path $previewDirectory -Force
+$env:FRONTIER_PREVIEW_DB = Join-Path $previewDirectory 'prototype.sqlite'
+$env:HOME_VIEW_COUNT_ENABLED = 'false'
+npm.cmd run dev -- --webpack --hostname 127.0.0.1 --port 3291
+```
+
+在 Codex 内置浏览器打开 http://127.0.0.1:3291。通过顶部「登录」在两个演示账号之间切换。收藏、已读和天鹅助手历史写入各自的本地服务端记录。原型使用示例卡片和示例回复。
+
+「读书 → 我的书库 → 管理书库」支持上传、下载和删除 PDF、EPUB。原文件和导图与账号关联，保存在同一个 SQLite 数据库中。导图基于浏览器提取的正文片段在本机生成，图中可展开阅读片段。需要文字层才能生成导图，无法提取正文时仍可管理已保存的原文件。
+
+### 邮箱账号部署
+
+先在独立 Supabase 项目和 Vercel 预览部署验证，再对正式环境应用 `202612270012_account_reading.sql` 和 `202612270013_account_conversations.sql`，部署对应应用版本，并开放邮箱注册。公开卡片和长文照常免登录阅读。
+
+在 Supabase Auth 启用 Email 和 Confirm email。将 Site URL 设为对应部署的 HTTPS 根地址，末尾不加斜杠。正式发送注册、重置邮件时使用自定义 SMTP，并关闭邮件链接点击追踪。两个环境使用各自的 Supabase URL 和公开 key。
+
+将 Confirm signup 和 Reset password 的邮件链接分别设为：
+
+```html
+<a href="{{ .SiteURL }}/account?mode=confirm&amp;type=email&amp;token_hash={{ .TokenHash }}">验证邮箱 · Verify email</a>
+<a href="{{ .SiteURL }}/account?mode=confirm&amp;type=recovery&amp;token_hash={{ .TokenHash }}">重置密码 · Reset password</a>
+```
+
+打开邮件链接后在网页确认，可避免邮件扫描器仅访问链接就消耗验证凭据。上线验收用两个邮箱和两个独立浏览器会话，依次验证注册、确认、登录、收藏、已读、重置密码和退出。确认账号 A 的收藏能在另一个设备登录 A 后读取，账号 B 和访客无法读取。

@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { MermaidReadingMap } from "./mermaid-reading-map";
 import { ReadingUploads, readingUploadMessage, useReadingUploads } from "./reading-uploads";
 import { useRef, useState, type FormEvent } from "react";
 import { ThinkingOrb } from "thinking-orbs";
-import type { SavedReadingFile } from "@/lib/reading-uploads";
+import type { ShelfBook } from "@/lib/preview-books";
+import { useAccountReading } from "./account-reading";
 import type { GeneratedReadingMap } from "@/lib/generated-reading-map";
 import { useReadingLanguage } from "./reading-language";
 import styles from "./books-view.module.css";
@@ -96,7 +98,7 @@ function TestCover({ title, english }: { title: string; english: boolean }) {
 }
 
 function UploadedCover({ book, uploads, english, onOpen }: {
-  book: SavedReadingFile; uploads: ReturnType<typeof useReadingUploads>; english: boolean; onOpen: () => void;
+  book: ShelfBook; uploads: ReturnType<typeof useReadingUploads>; english: boolean; onOpen: () => void;
 }) {
   const stage = uploads.stages[book.id];
   const processing = stage && stage.phase !== "cover" ? stage : undefined;
@@ -121,7 +123,13 @@ function UploadedCover({ book, uploads, english, onOpen }: {
   );
 }
 
-export function BooksView() {
+export function BooksView({ preview }: { preview?: boolean } = {}) {
+  const { snapshot } = useAccountReading();
+  const accountId = preview ? snapshot?.user?.id : undefined;
+  return <Bookshelf key={accountId ?? "guest"} preview={preview} accountId={accountId} />;
+}
+
+function Bookshelf({ preview, accountId }: { preview?: boolean; accountId?: string }) {
   const english = useReadingLanguage() === "en";
   const lang = english ? 1 : 0;
   const copy = (zh: string, en: string) => english ? en : zh;
@@ -134,12 +142,17 @@ export function BooksView() {
   const [results, setResults] = useState<Result[]>();
   const [pending, setPending] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
-  const uploads = useReadingUploads(() => dialog.current?.close());
+  const uploads = useReadingUploads(() => dialog.current?.close(), { preview, accountId });
 
   function openBook(selection: OpenBook) {
     setBook(selection);
     mapDialog.current?.showModal();
   }
+
+  const personalCovers = uploads.books.map(entry => (
+    <UploadedCover key={entry.id} book={entry} uploads={uploads} english={english}
+      onOpen={() => openBook({ id: entry.id, title: [entry.title, entry.title], author: entry.author, diagram: entry.diagram })} />
+  ));
 
   async function findBook(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -173,23 +186,36 @@ export function BooksView() {
               <Image src={entry.cover} alt={entry.title[lang]} width={110} height={165} unoptimized loading="eager" />
             </button>
           ))}
-          {uploads.books.map((entry) => (
-            <UploadedCover key={entry.id} book={entry} uploads={uploads} english={english}
-              onOpen={() => openBook({ id: entry.id, title: [entry.title, entry.title], author: entry.author, diagram: entry.diagram })} />
-          ))}
-          {process.env.NODE_ENV === "development" && TEST_COVERS.map((title) => (
+          {!preview && personalCovers}
+          {!preview && process.env.NODE_ENV === "development" && TEST_COVERS.map((title) => (
             <TestCover key={title} title={title} english={english} />
           ))}
         </div>
-        <button className={styles.icon} aria-label={copy("添加书籍", "Add book")} onClick={() => dialog.current?.showModal()}>
+        {!preview && <button className={styles.icon} aria-label={copy("添加书籍", "Add book")} onClick={() => dialog.current?.showModal()}>
           <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3v24M3 15h24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
-        </button>
+        </button>}
       </div>
+      {preview && <section className={styles.personalShelf} aria-labelledby="personal-books-title">
+        <div className={styles.personalHeading}>
+          <h2 id="personal-books-title">{copy("我的书库", "My library")}</h2>
+          {accountId ? <button className={styles.libraryButton} onClick={() => dialog.current?.showModal()}>
+            {copy("管理书库", "Manage library")}
+          </button> : <Link className={styles.libraryButton} href="/account?return=books">{copy("登录书库", "Sign in to library")}</Link>}
+        </div>
+        {accountId ? <>
+          {uploads.message && <p className={styles.status} role="alert">{readingUploadMessage(uploads.message, english)}</p>}
+          {personalCovers.length ? <div className={styles.covers}>{personalCovers}</div>
+            : <p className={styles.libraryNote}>{copy("上传文字型 PDF 或 EPUB，生成正文片段导图。", "Upload a text PDF or EPUB to create a passage map.")}</p>}
+        </> : <p className={styles.libraryNote}>{copy("登录演示账号后，可以上传和找回自己的书籍与导图。", "Sign in to a demo account to upload and retrieve your books and maps.")}</p>}
+      </section>}
       <dialog className={styles.mapDialog} ref={mapDialog} aria-label={book?.title[lang]} onClose={() => setBook(undefined)}>
         {book && <MermaidReadingMap key={book.id} title={book.title} author={book.author} lang={lang} generated={book.diagram} close={() => mapDialog.current?.close()} />}
       </dialog>
-      <dialog ref={dialog} className={styles.dialog} aria-label={copy("添加书籍", "Add book")}>
-        <form className={styles.search} onSubmit={findBook}>
+      <dialog ref={dialog} className={styles.dialog} aria-label={preview ? copy("管理书库", "Manage library") : copy("添加书籍", "Add book")}>
+        {preview ? <div className={styles.personalHeading}>
+          <button className={styles.libraryButton} type="button" onClick={() => uploadInput.current?.click()}>{copy("上传 PDF 或 EPUB", "Upload PDF or EPUB")}</button>
+          <button className={styles.libraryButton} type="button" onClick={() => dialog.current?.close()}>{copy("关闭", "Close")}</button>
+        </div> : <form className={styles.search} onSubmit={findBook}>
           <div className={styles.input}>
             <input autoFocus value={query} maxLength={100} onChange={event => {
               active.current?.abort();
@@ -206,7 +232,7 @@ export function BooksView() {
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6" /></svg>
           </button>
           <button className={styles.icon} type="button" aria-label={copy("关闭", "Close")} onClick={() => dialog.current?.close()}>×</button>
-        </form>
+        </form>}
         <ReadingUploads input={uploadInput} english={english} uploads={uploads} />
         {results && <div aria-live="polite">
           {results.length > 0 && <div className={styles.columns}><span>{copy("检索到的书", "Books")}</span><span>{copy("下载入口", "Sources")}</span></div>}

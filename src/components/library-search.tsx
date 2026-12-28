@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { KnowledgeItemSummary } from "@/lib/types";
 import { ItemCard } from "./item-card";
 import { useReadingLanguage } from "./reading-language";
+import { useAccountReading } from "./account-reading";
 
 export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
   const locale = useReadingLanguage();
@@ -11,21 +12,8 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    const refresh = () => {
-      try {
-        const stored = JSON.parse(localStorage.getItem("frontier-radar-reading-state-v1") ?? "{}") as Record<string, { saved?: boolean }>;
-        setFavorites(new Set(Object.entries(stored).filter(([, value]) => value.saved).map(([id]) => id)));
-      } catch {
-        setFavorites(new Set());
-      }
-    };
-    refresh();
-    window.addEventListener("frontier-reading-state", refresh);
-    return () => window.removeEventListener("frontier-reading-state", refresh);
-  }, []);
+  const { snapshot } = useAccountReading();
+  const states = snapshot?.states;
 
   const sources = useMemo(() => [...new Set(items.map((item) => item.sourceName))].sort(), [items]);
 
@@ -33,7 +21,7 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
     const normalized = query.trim().toLowerCase();
     const filtered = items.filter((item) => {
       if (source !== "all" && item.sourceName !== source) return false;
-      if (favoritesOnly && !favorites.has(item.id)) return false;
+      if (favoritesOnly && !states?.[item.id]?.saved) return false;
       if (!normalized) return true;
       const text = [
         item.title,
@@ -51,7 +39,7 @@ export function LibrarySearch({ items }: { items: KnowledgeItemSummary[] }) {
       return text.includes(normalized);
     });
     return filtered.toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  }, [favorites, favoritesOnly, items, query, source]);
+  }, [states, favoritesOnly, items, query, source]);
 
   return (
     <div lang={en ? "en" : "zh-CN"}>

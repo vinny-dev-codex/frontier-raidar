@@ -52,7 +52,7 @@ it("shows Silicon Valley 101 evidence as Chinese source text without a translati
   setReadingLanguage("zh");
   render(createElement(LiveItemDetail, { id: item.id }));
   const original = await screen.findByText(`“${quote}”`);
-  expect(original.getAttribute("lang")).toBe("zh-CN");
+  expect(original.closest("[lang]")?.getAttribute("lang")).toBe("zh-CN");
   expect(screen.queryByRole("button", { name: "显示全部中文翻译" })).toBeNull();
   expect(screen.getByText("引文保留中文字幕原文。")).toBeTruthy();
 });

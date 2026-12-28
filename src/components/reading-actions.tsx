@@ -1,63 +1,52 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-type ReadingState = { saved: boolean; read: boolean };
-const KEY = "frontier-radar-reading-state-v1";
-
-function loadAll() {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, ReadingState>;
-  } catch {
-    return {};
-  }
-}
+import { useState } from "react";
+import Link from "next/link";
+import { useAccountReading } from "./account-reading";
 
 export function ReadingActions({ itemId, locale = "zh", compact = false }: { itemId: string; locale?: "zh" | "en"; compact?: boolean }) {
-  const snapshot = useSyncExternalStore(
-    (callback) => {
-      window.addEventListener("frontier-reading-state", callback);
-      window.addEventListener("storage", callback);
-      return () => {
-        window.removeEventListener("frontier-reading-state", callback);
-        window.removeEventListener("storage", callback);
-      };
-    },
-    () => JSON.stringify(loadAll()[itemId] ?? { saved: false, read: false }),
-    () => JSON.stringify({ saved: false, read: false }),
-  );
-  const state = JSON.parse(snapshot) as ReadingState;
+  const { snapshot, failed, pending, update, refresh } = useAccountReading();
+  const [error, setError] = useState(false);
+  const en = locale === "en";
+  const saved = Boolean(snapshot?.states?.[itemId]?.saved);
+  const read = Boolean(snapshot?.states?.[itemId]?.read);
+  const disabled = pending.has(itemId) || (!snapshot && !failed && Boolean(update));
+  const login = !snapshot?.user && !disabled && !failed;
+  const loginHref = `/account?item=${encodeURIComponent(itemId)}`;
 
-  function update(next: ReadingState) {
-    const all = loadAll();
-    all[itemId] = next;
-    localStorage.setItem(KEY, JSON.stringify(all));
-    window.dispatchEvent(new CustomEvent("frontier-reading-state"));
+  async function toggle(field: "saved" | "read") {
+    setError(false);
+    if (failed) {
+      refresh();
+      setError(true);
+      return;
+    }
+    if (!snapshot?.user) return;
+    setError(!await update?.(itemId, field === "saved" ? { saved: !saved } : { read: !read }));
   }
 
+  const failure = error && <span className="reading-sync-error" role="status">
+    {en ? "Could not sync. Please try again." : "同步失败，请重试。"}
+  </span>;
   if (compact) {
-    const label = locale === "en" ? (state.saved ? "Remove from saved" : "Save for later") : (state.saved ? "取消收藏" : "收藏，稍后阅读");
-    return (
-      <button
-        aria-label={label}
-        aria-pressed={state.saved}
-        className="card-save-button"
-        onClick={() => update({ ...state, saved: !state.saved })}
-        title={label}
-        type="button"
-      >
-        <svg aria-hidden="true" fill={state.saved ? "currentColor" : "none"} height="22" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24" width="22">
-          <path d="m12 3 2.78 5.63 6.22.91-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91L12 3Z" />
-        </svg>
-      </button>
-    );
+    const label = en ? (saved ? "Remove from saved" : "Save for later") : (saved ? "取消收藏" : "收藏，稍后阅读");
+    const icon = <svg aria-hidden="true" fill={saved ? "currentColor" : "none"} height="22" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24" width="22">
+        <path d="m12 3 2.78 5.63 6.22.91-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91L12 3Z" />
+      </svg>;
+    if (login) return <Link className="card-save-button" href={loginHref} prefetch={false} aria-label={label} title={label}>{icon}</Link>;
+    const button = <button className="card-save-button" aria-label={label} title={label} aria-pressed={saved}
+      disabled={disabled} type="button" onClick={() => void toggle("saved")}>
+      {icon}
+    </button>;
+    return failure ? <span className="reading-save-feedback">{button}{failure}</span> : button;
   }
-
-  return (
-    <div className="reading-actions" aria-label={locale === "en" ? "Reading actions" : "阅读操作"}>
-      <button aria-pressed={state.saved} onClick={() => update({ ...state, saved: !state.saved })} type="button">
-        {locale === "en" ? (state.saved ? "Saved" : "Save") : (state.saved ? "已收藏" : "收藏")}
-      </button>
-    </div>
-  );
+  return <div className="reading-actions" aria-label={en ? "Reading actions" : "阅读操作"}>
+    {login ? <Link href={loginHref} prefetch={false}>{en ? "Save" : "收藏"}</Link> : <button type="button" aria-pressed={saved} disabled={disabled} onClick={() => void toggle("saved")}>
+      {en ? (saved ? "Saved" : "Save") : (saved ? "已收藏" : "收藏")}
+    </button>}
+    {snapshot?.user && <button type="button" aria-pressed={read} disabled={disabled} onClick={() => void toggle("read")}>
+      {en ? (read ? "Read" : "Mark as read") : (read ? "已读" : "标为已读")}
+    </button>}
+    {failure}
+  </div>;
 }

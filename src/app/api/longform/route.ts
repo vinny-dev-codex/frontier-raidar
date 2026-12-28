@@ -1,10 +1,12 @@
 import { getPublicEnv } from "@/lib/env";
 import { readFile } from "node:fs/promises";
+import { accountPreview } from "@/lib/account-preview";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
 
 export async function GET() {
+  if (accountPreview) return Response.json({ cards: [], updatedAt: "", available: true });
   if (process.env.NODE_ENV === "development" && process.env.LONGFORM_PREVIEW_FILE) {
     try {
       const feed = JSON.parse(await readFile(process.env.LONGFORM_PREVIEW_FILE, "utf8"));

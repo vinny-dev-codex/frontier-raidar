@@ -23,7 +23,7 @@ export function officialArticleKey(url: URL) {
   return `${url.origin}${url.pathname.replace(/\/$/, "")}`;
 }
 
-export async function loadOfficialArticle(url: string, officialHomepage: string) {
+export async function loadOfficialArticle(url: string, officialHomepage: string, options?: { signal?: AbortSignal; redirect?: RequestRedirect }) {
   const articleUrl = new URL(url);
   const officialUrl = new URL(officialHomepage);
   if (articleUrl.origin !== officialUrl.origin || articleUrl.username || articleUrl.password) {
@@ -31,7 +31,8 @@ export async function loadOfficialArticle(url: string, officialHomepage: string)
   }
   const response = await fetch(articleUrl, {
     headers: { "User-Agent": "FrontierRadar/0.1 (+personal knowledge reader)" },
-    signal: AbortSignal.timeout(15_000),
+    signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+    redirect: options?.redirect,
   });
   if (!response.ok) throw new Error(`Official article fetch failed with ${response.status}.`);
   const finalUrl = new URL(response.url);

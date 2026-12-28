@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { accountPreview } from "@/lib/account-preview";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="zh-CN">
       <body>
         <ServiceWorkerRegistration />
-        <AppShell>{children}</AppShell>
+        <AppShell preview={accountPreview}>{children}</AppShell>
       </body>
     </html>
   );

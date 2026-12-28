@@ -50,6 +50,29 @@ export function LiveItemDetail({ id }: { id: string }) {
     return () => { active = false; stop(); };
   }, [id, attempt]);
 
+  useEffect(() => {
+    if (!item) return;
+    let highlighted: HTMLElement | null = null;
+    function focusEvidence() {
+      highlighted?.removeAttribute("data-evidence-highlight");
+      highlighted = null;
+      if (!window.location.hash) return;
+      let id: string;
+      try { id = decodeURIComponent(window.location.hash.slice(1)); }
+      catch { return; }
+      const target = document.getElementById(id);
+      highlighted = target?.closest<HTMLElement>(".evidence-block") ?? null;
+      highlighted?.setAttribute("data-evidence-highlight", "");
+      (highlighted ?? target)?.scrollIntoView();
+    }
+    focusEvidence();
+    window.addEventListener("hashchange", focusEvidence);
+    return () => {
+      window.removeEventListener("hashchange", focusEvidence);
+      highlighted?.removeAttribute("data-evidence-highlight");
+    };
+  }, [item]);
+
   if (failed && item === undefined) return <section className="empty-state"><p>{preferredLocale === "en" ? "This card could not load." : "暂时无法读取这张卡片。"}</p><button type="button" className="text-button" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{preferredLocale === "en" ? "Try again" : "重试"}</button></section>;
   if (item === undefined) return <p className="muted">{copy[preferredLocale].loading}</p>;
   if (!item) return <section className="empty-state"><h1>{copy[preferredLocale].missingTitle}</h1><p>{copy[preferredLocale].missingBody}</p></section>;
@@ -73,14 +96,13 @@ export function LiveItemDetail({ id }: { id: string }) {
     personal: item.analysis?.personalZh,
   };
   const visuals = activeLocale === "en" ? item.english?.visuals : item.visuals;
-
   return <article className="detail-page" lang={activeLocale === "en" ? "en" : "zh-CN"}>
     <header className="detail-header">
       <p className="eyebrow">{item.sourceName} · {item.kind.toUpperCase()}</p>
       <h1>{knowledgeTitle(item, preferredLocale)}</h1>
       <div className="detail-meta"><StatusBadge status={item.status} locale={activeLocale} /><time dateTime={item.publishedAt}>{item.publishedAt}</time></div>
       <a className="source-resource-link" href={item.canonicalUrl} target="_blank" rel="noreferrer">↗ {text.source}{activeLocale === "en" ? ` (${item.sourceName})` : `（${item.sourceName}）`}</a>
-      <ReadingActions itemId={item.id} locale={activeLocale} />
+      {item.status === "ready" && !item.isDemo && <ReadingActions itemId={item.id} locale={activeLocale} />}
     </header>
     {preferredLocale === "en" && !englishAvailable ? <p className="section-note" lang="en">English is not available for this card yet. Showing Chinese.</p> : null}
     {item.status !== "ready" ? <section className="empty-state"><h2>{text.waiting}</h2><p>{item.unavailableReasonZh}</p></section> : <>

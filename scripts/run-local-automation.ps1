@@ -51,6 +51,21 @@ function Write-Phase {
   Write-Host ("[{0:yyyy-MM-dd HH:mm:ss zzz}] {1}" -f [DateTimeOffset]::UtcNow.ToOffset($singaporeOffset), $Message)
 }
 
+function Invoke-NpmPhase {
+  param([Parameter(Mandatory = $true)][string]$Script)
+  # Windows PowerShell 5 treats native stderr as an error record. Preserve it in
+  # the transcript without letting ErrorActionPreference hide the real output.
+  $previousPreference = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = "Continue"
+    & $npm run $Script 2>&1 | ForEach-Object { Write-Host "$_" }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $previousPreference
+  }
+  if ($code -ne 0) { throw "$Script failed with exit code $code; see the preceding output." }
+}
+
 try {
   $hasLock = $mutex.WaitOne(0)
   if (-not $hasLock) {
@@ -74,30 +89,33 @@ try {
     Write-Phase "Using npm at $npm."
 
     $maxAttempts = if ($HealthCheckOnly) { 1 } else { 4 }
+    $sourcesComplete = $false
+    $productionComplete = $false
     for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
       try {
         Write-Phase "Starting attempt $attempt of $maxAttempts."
         if ($HealthCheckOnly) {
           Write-Phase "Checking automation environment."
-          & $npm run automation:check
-          if ($LASTEXITCODE -ne 0) { throw "Automation environment check failed with exit code $LASTEXITCODE." }
+          Invoke-NpmPhase "automation:check"
 
           Write-Phase "Checking Supabase connectivity without treating the API key as a JWT."
-          & $npm run supabase:check
-          if ($LASTEXITCODE -ne 0) { throw "Supabase connectivity check failed with exit code $LASTEXITCODE." }
+          Invoke-NpmPhase "supabase:check"
         } else {
-          Write-Phase "Synchronizing the source registry."
-          & $npm run sources:sync
-          if ($LASTEXITCODE -ne 0) { throw "Source synchronization failed with exit code $LASTEXITCODE." }
+          if (-not $sourcesComplete) {
+            Write-Phase "Synchronizing the source registry."
+            Invoke-NpmPhase "sources:sync"
+            $sourcesComplete = $true
+          }
 
-          Write-Phase "Running daily card automation."
-          & $npm run automate:combined
-          if ($LASTEXITCODE -ne 0) { throw "Daily automation failed with exit code $LASTEXITCODE." }
+          if (-not $productionComplete) {
+            Write-Phase "Running daily card automation."
+            Invoke-NpmPhase "automate:combined"
+            $productionComplete = $true
+          }
         }
 
         Write-Phase "Auditing platform capacity."
-        & $npm run capacity:audit
-        if ($LASTEXITCODE -ne 0) { throw "Capacity audit failed with exit code $LASTEXITCODE." }
+        Invoke-NpmPhase "capacity:audit"
         break
       } catch {
         if ($attempt -ge $maxAttempts) { throw }

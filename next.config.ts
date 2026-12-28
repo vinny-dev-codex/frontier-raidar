@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+    distDir: process.env.FRONTIER_PREVIEW_DB && process.env.NODE_ENV === "development" ? ".next-preview" : ".next",
     async headers() {
       return [
         {

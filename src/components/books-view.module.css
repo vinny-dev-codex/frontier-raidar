@@ -1,6 +1,12 @@
 .shelf, .covers, .search, .input, .info { display: flex; align-items: center; gap: 16px; }
 .shelf { justify-content: space-between; align-items: flex-start; margin: -20px 0 36px; }
 .covers { flex-wrap: wrap; gap: clamp(12px, 2vw, 22px); }
+.personalShelf { padding-block: 24px; border-top: 1px solid var(--line); }
+.personalHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.personalHeading h2 { margin: 0; }
+.libraryButton { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .85rem; text-decoration: none; cursor: pointer; }
+.libraryButton:hover { border-color: var(--accent); }
+.libraryNote { color: var(--text-muted); margin: 0; }
 .cover { position: relative; width: clamp(83px, 10vw, 108px); aspect-ratio: 2/3; box-shadow: 1px 2px 3px #221c1524, 3px 7px 15px #3029211a; cursor: pointer; transition: transform .18s; }
 .cover:hover { transform: translateY(-4px); }
 .cover img { width: 100%; height: 100%; object-fit: fill; }

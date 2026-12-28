@@ -29,6 +29,7 @@
     "capacity:audit": "node --env-file-if-exists=.env.local --import tsx scripts/audit-capacity.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
     "cheerio": "^1.2.0",
     "fflate": "^0.8.4",

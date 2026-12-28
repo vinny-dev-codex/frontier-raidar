@@ -1,6 +1,6 @@
 import { getPrivateEnv } from "./env";
 
-export async function createSearchEmbeddings(texts: string[]) {
+export async function createSearchEmbeddings(texts: string[], signal?: AbortSignal) {
   const env = getPrivateEnv();
   if (!env.DASHSCOPE_API_KEY) throw new Error("DASHSCOPE_API_KEY is not configured.");
   if (texts.length === 0) return { embeddings: [], usage: { promptTokens: 0, totalTokens: 0 } };
@@ -8,7 +8,7 @@ export async function createSearchEmbeddings(texts: string[]) {
   const response = await fetch(`${env.DASHSCOPE_BASE_URL}/embeddings`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.DASHSCOPE_API_KEY}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(120_000),
+    signal: signal ?? AbortSignal.timeout(120_000),
     body: JSON.stringify({
       model: env.QWEN_EMBEDDING_MODEL,
       input: texts,
@@ -37,7 +37,7 @@ export async function createSearchEmbeddings(texts: string[]) {
   };
 }
 
-export async function createSearchEmbedding(text: string) {
-  const result = await createSearchEmbeddings([text]);
+export async function createSearchEmbedding(text: string, signal?: AbortSignal) {
+  const result = await createSearchEmbeddings([text], signal);
   return { embedding: result.embeddings[0], usage: result.usage };
 }

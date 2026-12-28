@@ -9,14 +9,6 @@ async function main() {
   const selected = fullSync ? SOURCES : SOURCES.filter((source) => requestedIds.has(source.id));
   if (!fullSync && selected.length !== requestedIds.size) throw new Error("Unknown source ID.");
 
-  if (fullSync) {
-    const { error: disableError } = await database
-      .from("sources")
-      .update({ enabled: false, priority: null })
-      .neq("id", "");
-    if (disableError) throw disableError;
-  }
-
   const rows = selected.map((source) => ({
     id: source.id,
     name: source.name,
@@ -28,8 +20,30 @@ async function main() {
     youtube_channel_id: source.discovery.youtubeChannelId,
     publication_policy: source.publicationPolicy,
   }));
-  const { error: upsertError } = await database.from("sources").upsert(rows, { onConflict: "id" });
-  if (upsertError) throw upsertError;
+  // Most days the registry is already correct. Avoid disabling every source
+  // and rewriting it when there is no change, especially on unstable networks.
+  let needsSync = true;
+  if (fullSync) {
+    const { data: current, error } = await database.from("sources")
+      .select("id,name,category,homepage,enabled,phase,priority,youtube_channel_id,publication_policy")
+      .eq("enabled", true);
+    if (error) throw error;
+    const byId = new Map((current ?? []).map((row) => [row.id, row]));
+    needsSync = byId.size !== rows.length || rows.some((row) => {
+      const existing = byId.get(row.id);
+      return !existing || Object.entries(row).some(([key, value]) =>
+        (existing[key as keyof typeof existing] ?? null) !== (value ?? null));
+    });
+  }
+  if (needsSync) {
+    if (fullSync) {
+      const { error: disableError } = await database.from("sources")
+        .update({ enabled: false, priority: null }).neq("id", "");
+      if (disableError) throw disableError;
+    }
+    const { error: upsertError } = await database.from("sources").upsert(rows, { onConflict: "id" });
+    if (upsertError) throw upsertError;
+  }
   if (!fullSync) {
     console.log(JSON.stringify({ ok: true, addedOrUpdated: rows.map(({ id }) => id) }));
     return;
