@@ -1,11 +1,9 @@
 import { unzipSync } from "fflate";
 import { z } from "zod";
 import { generatedReadingSchema, type GeneratedReadingMap } from "./generated-reading-map";
+import type { bookMetadata } from "./account-books";
 
 export const previewBookLimit = 80 * 1024 * 1024;
-export const bookMetadata = z.object({
-  id: z.uuid(), title: z.string().trim().min(1).max(300), author: z.string().trim().max(300),
-});
 export const diagramInput = z.object({ text: z.string().trim().min(100).max(100000) });
 export type ShelfBook = z.infer<typeof bookMetadata> & {
   filename: string;

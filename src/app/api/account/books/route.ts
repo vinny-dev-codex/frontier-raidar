@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { cloudBooks } from "@/lib/cloud-books";
 import { accountPreview, previewDatabase, previewUser } from "@/lib/account-preview";
-import { bookMetadata, diagramInput, makePreviewBookDiagram, previewBookLimit, previewBookMime } from "@/lib/preview-books";
+import { diagramInput, makePreviewBookDiagram, previewBookLimit, previewBookMime } from "@/lib/preview-books";
+import { bookMetadata } from "@/lib/account-books";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 function json(data: unknown, status = 200) {
@@ -18,6 +20,7 @@ function bookId(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (!accountPreview) return cloudBooks(request);
   const user = await owner(request);
   if (!user) return json({ error: "session" }, 401);
 
@@ -39,6 +42,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!accountPreview) return cloudBooks(request);
   const user = await owner(request);
   if (!user) return json({ error: "session" }, 401);
   if (Number(request.headers.get("content-length")) > previewBookLimit + 65536) return json({ error: "size" }, 413);
@@ -60,6 +64,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!accountPreview) return cloudBooks(request);
   const user = await owner(request);
   if (!user) return json({ error: "session" }, 401);
   const id = bookId(request);
@@ -75,10 +80,15 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!accountPreview) return cloudBooks(request);
   const user = await owner(request);
   if (!user) return json({ error: "session" }, 401);
   const id = bookId(request);
   if (!id.success) return json({ error: "input" }, 400);
   const result = previewDatabase(db => db.prepare("DELETE FROM books WHERE user_id=? AND id=?").run(user.id, id.data));
   return result.changes ? json({ removed: true }) : json({ error: "not-found" }, 404);
+}
+
+export async function PUT(request: Request) {
+  return accountPreview ? json({ error: "input" }, 405) : cloudBooks(request);
 }

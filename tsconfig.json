@@ -35,12 +35,11 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
-    ".next/preview/types/**/*.ts",
-    ".next/preview/dev/types/**/*.ts",
     ".next-preview/types/**/*.ts",
     ".next-preview/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".codex-recovery-*"
   ]
 }

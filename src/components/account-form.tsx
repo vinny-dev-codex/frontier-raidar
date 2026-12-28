@@ -63,13 +63,14 @@ export function AccountForm({ mode, item, token, type, notice, preview, returnTo
     logout: t("退出当前设备", "Sign out of this device"),
   };
   const message = notices[result.notice ?? notice ?? ""];
-  const itemQuery = item ? `&item=${encodeURIComponent(item)}` : "";
+  const itemQuery = (item ? `&item=${encodeURIComponent(item)}` : "") + (returnToBooks ? "&return=books" : "");
   return <section className="account-panel" lang={english ? "en" : "zh-CN"}>
     <h1>{screen === "logout" ? t("我的账号", "My account") : labels[screen]}</h1>
     {screen === "logout" && <p className="account-email">{snapshot?.user?.email}</p>}
     {item && (screen === "login" || screen === "signup") && <p>{t("登录后会收藏这张知识卡片。", "This knowledge card will be saved after you sign in.")}</p>}
     <form action={action}>
       <input type="hidden" name="mode" value={screen} />
+      {returnToBooks && <input type="hidden" name="return" value="books" />}
       {item && <input type="hidden" name="item" value={item} />}
       {screen === "confirm" && <><input type="hidden" name="token" value={token ?? ""} /><input type="hidden" name="type" value={type ?? ""} /></>}
       {showEmail && <label>{t("邮箱", "Email")}<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>}

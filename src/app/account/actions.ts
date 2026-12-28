@@ -8,15 +8,17 @@ import { accountPreview, signInPreview } from "@/lib/account-preview";
 export type AccountResult = { notice?: string; destination?: string };
 const intentCookie = "frontier-save-intent";
 const recoveryCookie = "frontier-password-recovery";
+const booksIntentCookie = "frontier-books-intent";
 const privateCookie = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
 const emailField = z.email().max(254);
 const passwordField = z.string().min(8).max(72).refine((value) => new TextEncoder().encode(value).length <= 72);
 
-async function finishLogin(db: NonNullable<Awaited<ReturnType<typeof createAccountClient>>>, userId: string, itemId: unknown): Promise<AccountResult> {
+async function finishLogin(db: NonNullable<Awaited<ReturnType<typeof createAccountClient>>>, userId: string, itemId: unknown, returnToBooks = false): Promise<AccountResult> {
   const jar = await cookies();
   jar.delete(intentCookie);
+  jar.delete(booksIntentCookie);
   const item = z.uuid().safeParse(itemId);
-  if (!item.success) return { destination: "/account" };
+  if (!item.success) return { destination: returnToBooks ? "/books" : "/account" };
   const { error } = await db.from("reading_states").upsert({
     user_id: userId, item_id: item.data, saved: true, updated_at: new Date().toISOString(),
   }, { onConflict: "user_id,item_id", defaultToNull: false });
@@ -25,7 +27,8 @@ async function finishLogin(db: NonNullable<Awaited<ReturnType<typeof createAccou
 
 export async function submitAccount(_: AccountResult, form: FormData): Promise<AccountResult> {
   const mode = form.get("mode");
-  if (accountPreview) return signInPreview(mode, form.get("item"), form.get("return") === "books");
+  const returnToBooks = form.get("return") === "books";
+  if (accountPreview) return signInPreview(mode, form.get("item"), returnToBooks);
   const db = await createAccountClient();
   if (!db) return { notice: "unavailable" };
 
@@ -45,7 +48,8 @@ export async function submitAccount(_: AccountResult, form: FormData): Promise<A
       (await cookies()).set(recoveryCookie, data.user.id, { ...privateCookie, maxAge: 900 });
       return { destination: "/account?mode=reset" };
     }
-    return finishLogin(db, data.user.id, (await cookies()).get(intentCookie)?.value);
+    const jar = await cookies();
+    return finishLogin(db, data.user.id, jar.get(intentCookie)?.value, jar.has(booksIntentCookie));
   }
 
   if (mode === "reset") {
@@ -72,10 +76,12 @@ export async function submitAccount(_: AccountResult, form: FormData): Promise<A
     if (!password.success) return { notice: "password" };
     const { data, error } = await db.auth.signUp({ email: email.data, password: password.data });
     if (error) return { notice: error.status === 429 ? "rate" : error.code === "user_already_exists" ? "verify-sent" : "signup-failed" };
-    if (data.session && data.user) return finishLogin(db, data.user.id, item.data);
+    if (data.session && data.user) return finishLogin(db, data.user.id, item.data, returnToBooks);
     const jar = await cookies();
     if (item.success) jar.set(intentCookie, item.data, { ...privateCookie, maxAge: 1800 });
     else jar.delete(intentCookie);
+    if (returnToBooks) jar.set(booksIntentCookie, "1", { ...privateCookie, maxAge: 1800 });
+    else jar.delete(booksIntentCookie);
     return { notice: "verify-sent" };
   }
 
@@ -84,7 +90,7 @@ export async function submitAccount(_: AccountResult, form: FormData): Promise<A
     if (!password.success) return { notice: "password" };
     const { data, error } = await db.auth.signInWithPassword({ email: email.data, password: password.data });
     if (error || !data.user) return { notice: error?.status === 429 ? "rate" : "login-failed" };
-    return finishLogin(db, data.user.id, item.data);
+    return finishLogin(db, data.user.id, item.data, returnToBooks);
   }
 
   return { notice: "unavailable" };

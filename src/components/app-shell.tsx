@@ -22,7 +22,7 @@ export function AppShell({ children, preview }: { children: ReactNode; preview?:
           <div className="site-identity">
             <Link className="brand" href="/">Frontier Radar</Link>
             <AsciiShark />
-            <AccountEntry preview={preview} />
+            <AccountEntry />
           </div>
           <NavLinks />
         </header>

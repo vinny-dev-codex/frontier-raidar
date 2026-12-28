@@ -125,7 +125,7 @@ function UploadedCover({ book, uploads, english, onOpen }: {
 
 export function BooksView({ preview }: { preview?: boolean } = {}) {
   const { snapshot } = useAccountReading();
-  const accountId = preview ? snapshot?.user?.id : undefined;
+  const accountId = snapshot?.user?.id;
   return <Bookshelf key={accountId ?? "guest"} preview={preview} accountId={accountId} />;
 }
 
@@ -186,7 +186,6 @@ function Bookshelf({ preview, accountId }: { preview?: boolean; accountId?: stri
               <Image src={entry.cover} alt={entry.title[lang]} width={110} height={165} unoptimized loading="eager" />
             </button>
           ))}
-          {!preview && personalCovers}
           {!preview && process.env.NODE_ENV === "development" && TEST_COVERS.map((title) => (
             <TestCover key={title} title={title} english={english} />
           ))}
@@ -195,7 +194,7 @@ function Bookshelf({ preview, accountId }: { preview?: boolean; accountId?: stri
           <svg width="20" height="20" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3v24M3 15h24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
         </button>}
       </div>
-      {preview && <section className={styles.personalShelf} aria-labelledby="personal-books-title">
+      <section className={styles.personalShelf} aria-labelledby="personal-books-title">
         <div className={styles.personalHeading}>
           <h2 id="personal-books-title">{copy("我的书库", "My library")}</h2>
           {accountId ? <button className={styles.libraryButton} onClick={() => dialog.current?.showModal()}>
@@ -206,8 +205,8 @@ function Bookshelf({ preview, accountId }: { preview?: boolean; accountId?: stri
           {uploads.message && <p className={styles.status} role="alert">{readingUploadMessage(uploads.message, english)}</p>}
           {personalCovers.length ? <div className={styles.covers}>{personalCovers}</div>
             : <p className={styles.libraryNote}>{copy("上传文字型 PDF 或 EPUB，生成正文片段导图。", "Upload a text PDF or EPUB to create a passage map.")}</p>}
-        </> : <p className={styles.libraryNote}>{copy("登录演示账号后，可以上传和找回自己的书籍与导图。", "Sign in to a demo account to upload and retrieve your books and maps.")}</p>}
-      </section>}
+        </> : <p className={styles.libraryNote}>{copy("登录后，可以上传和找回自己的书籍与导图。", "Sign in to upload and retrieve your books and maps.")}</p>}
+      </section>
       <dialog className={styles.mapDialog} ref={mapDialog} aria-label={book?.title[lang]} onClose={() => setBook(undefined)}>
         {book && <MermaidReadingMap key={book.id} title={book.title} author={book.author} lang={lang} generated={book.diagram} close={() => mapDialog.current?.close()} />}
       </dialog>
@@ -227,13 +226,13 @@ function Bookshelf({ preview, accountId }: { preview?: boolean; accountId?: stri
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
             </button>
           </div>
-          <button className={styles.icon} type="button" aria-label={copy("上传电子书", "Upload e-book")}
+          {accountId && <button className={styles.icon} type="button" aria-label={copy("上传电子书", "Upload e-book")}
             title={copy("上传 EPUB 或文字型 PDF", "Upload EPUB or text-based PDF")} onClick={() => uploadInput.current?.click()}>
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6" /></svg>
-          </button>
+          </button>}
           <button className={styles.icon} type="button" aria-label={copy("关闭", "Close")} onClick={() => dialog.current?.close()}>×</button>
         </form>}
-        <ReadingUploads input={uploadInput} english={english} uploads={uploads} />
+        {accountId && <ReadingUploads input={uploadInput} english={english} uploads={uploads} />}
         {results && <div aria-live="polite">
           {results.length > 0 && <div className={styles.columns}><span>{copy("检索到的书", "Books")}</span><span>{copy("下载入口", "Sources")}</span></div>}
           {results.map(row => {

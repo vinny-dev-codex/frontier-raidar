@@ -1,37 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { deleteReadingFile, listReadingFiles, saveReadingFile } from "@/lib/reading-uploads";
 import type { ShelfBook } from "@/lib/preview-books";
-import { openReadingFile, ReadingFileError, type BookMetadata } from "@/lib/reading-file-text";
+import { accountBookLimit, accountBookMime } from "@/lib/account-books";
+import { openReadingFile, ReadingFileError } from "@/lib/reading-file-text";
 import { generatedReadingSchema } from "@/lib/generated-reading-map";
 import styles from "./books-view.module.css";
 
 type Stage = { phase: "cover" | "uploading" | "reading" | "generating"; progress: number };
 type Failure = "restore" | "type" | "invalid" | "size" | "text" | "save" | "delete" | "generate" | "configuration" | "busy";
 type FileRow = { id: string; filename: string; file?: File };
-
-async function findCover({ title, author, isbn }: BookMetadata) {
-  const params = new URLSearchParams({ title: title.slice(0, 160), author: author.slice(0, 160), isbn: isbn ?? "" });
-  try {
-    const response = await fetch("/api/books/douban-cover?" + params, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return undefined;
-    const cover = await response.blob();
-    if (cover.size > 0 && cover.size <= 2_000_000) {
-      const decoded = await createImageBitmap(cover);
-      decoded.close();
-      return await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(cover);
-      });
-    }
-  } catch {
-    // A missing cover uses the same placeholder as the search results.
-  }
-  return undefined;
-}
 
 export function useReadingUploads(onAdded: () => void, { preview = false, accountId }: { preview?: boolean; accountId?: string } = {}) {
   const [queued, setQueued] = useState<FileRow[]>([]);
@@ -45,14 +23,11 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
   const fileUrl = (id: string) => endpoint ? `${endpoint}&id=${encodeURIComponent(id)}` : undefined;
 
   useEffect(() => {
-    if (preview && !endpoint) return;
+    if (!endpoint) return;
     let cancelled = false;
     const abort = new AbortController();
     controller.current = abort;
     const load = async (): Promise<ShelfBook[]> => {
-      if (!endpoint) return (await listReadingFiles()).map(entry => ({
-        ...entry, filename: entry.file.name, title: entry.title || entry.file.name.replace(/\.(?:epub|pdf)$/i, ""), author: entry.author ?? "",
-      }));
       const response = await fetch(endpoint, { cache: "no-store", signal: abort.signal });
       if (!response.ok) throw new Error("Could not read account books");
       return (await response.json()).books;
@@ -67,7 +42,7 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
       if (!cancelled) setMessage("restore");
     });
     return () => { cancelled = true; abort.abort(); };
-  }, [endpoint, preview]);
+  }, [endpoint]);
 
   function select(files: FileList | null) {
     const selected = Array.from(files ?? []);
@@ -99,11 +74,12 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
         if (!response.ok) throw new Error("Could not read original");
         file = new File([await response.blob()], row.filename);
       }
+      if (!preview && file.size > accountBookLimit) throw new ReadingFileError("size");
       document = await openReadingFile(file);
       if (signal?.aborted) return;
       const { title, author } = document.metadata;
       if (!entry) {
-        if (endpoint) {
+        if (endpoint && preview) {
           setStages((previous) => ({ ...previous, [row.id]: { phase: "uploading", progress: 0 } }));
           const body = new FormData();
           body.set("id", row.id);
@@ -116,11 +92,25 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
             throw new Error("Could not upload book");
           }
           entry = await response.json() as ShelfBook;
-        } else {
-          const cover = await findCover(document.metadata);
-          entry = { ...row, file, title, author, cover };
-          await saveReadingFile({ ...entry, file });
-        }
+        } else if (endpoint) {
+          setStages(previous => ({ ...previous, [row.id]: { phase: "uploading", progress: 0 } }));
+          const url = fileUrl(row.id)!;
+          const body = JSON.stringify({ id: row.id, title: title.trim().slice(0, 300) || row.filename, author: author.slice(0, 300), filename: row.filename, size: file.size });
+          const headers = { "Content-Type": "application/json" };
+          const request = await fetch(url, { method: "POST", headers, body, signal });
+          if (!request.ok) throw new Error("Could not prepare upload");
+          const { uploadUrl } = await request.json();
+          if (uploadUrl) {
+            const response = await fetch(uploadUrl, {
+              method: "PUT", headers: { "Content-Type": accountBookMime(file.name), "Cache-Control": "max-age=0" },
+              body: file, signal,
+            });
+            if (response.status === 413) throw new ReadingFileError("size");
+          }
+          const finish = await fetch(url, { method: "PUT", headers, body, signal });
+          if (!finish.ok) throw new Error("Could not register uploaded book");
+          entry = await finish.json() as ShelfBook;
+        } else { throw new Error("Missing account"); }
         const added = entry;
         setBooks((previous) => [...previous, added]);
         setQueued((previous) => previous.filter(({ id }) => id !== row.id));
@@ -137,8 +127,9 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
       });
       if (signal?.aborted) return;
       setStages((previous) => ({ ...previous, [row.id]: { phase: "generating", progress: 0.55 } }));
-      const response = await fetch(fileUrl(row.id) ?? "/api/books/generate", {
-        method: endpoint ? "PATCH" : "POST",
+      const previewUrl = preview ? fileUrl(row.id) : undefined;
+      const response = await fetch(previewUrl ?? "/api/books/generate", {
+        method: previewUrl ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: title.slice(0, 180), author: author.slice(0, 180), text }),
         signal,
@@ -151,7 +142,12 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
       const diagram = generatedReadingSchema.parse(payload);
       const completed = { ...entry, diagram };
       stageFailure = "save";
-      if (!endpoint) await saveReadingFile({ ...completed, file });
+      if (endpoint && !preview) {
+        const sync = await fetch(fileUrl(row.id)!, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(diagram), signal,
+        });
+        if (!sync.ok) throw new Error("Could not save diagram");
+      }
       setBooks((previous) => previous.map((book) => book.id === row.id ? completed : book));
     } catch (error) {
       setFailures((previous) => ({ ...previous, [row.id]: error instanceof ReadingFileError ? error.code : stageFailure }));
@@ -176,8 +172,6 @@ export function useReadingUploads(onAdded: () => void, { preview = false, accoun
         if (url) {
           const response = await fetch(url, { method: "DELETE", signal: controller.current?.signal });
           if (!response.ok && response.status !== 404) throw new Error("Could not remove book");
-        } else {
-          await deleteReadingFile(row.id);
         }
       }
       setBooks((previous) => previous.filter(({ id }) => id !== row.id));
@@ -247,10 +241,10 @@ export function ReadingUploads({ input, english, uploads }: {
                       aria-label={copy(`确认上传 ${row.filename}`, `Confirm upload of ${row.filename}`)} title={copy("确认上传", "Confirm upload")}>
                       <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
                     </button>}
-                {row.saved && uploads.preview && <a href={uploads.fileUrl(row.id)} download className={styles.uploadState}
+                {row.saved && <a href={uploads.fileUrl(row.id)} download className={styles.uploadState}
                   aria-label={copy(`下载 ${row.filename}`, `Download ${row.filename}`)}>{copy("下载", "Download")}</a>}
                 <button className={styles.icon} type="button" disabled={Boolean(stage)} onClick={() => {
-                  if (!row.saved || !uploads.preview || window.confirm(copy(`从账号书库删除「${row.filename}」和导图？`, `Delete “${row.filename}” and its diagram?`))) void uploads.remove(row, row.saved);
+                  if (!row.saved || window.confirm(copy(`从账号书库删除「${row.filename}」和导图？`, `Delete “${row.filename}” and its diagram?`))) void uploads.remove(row, row.saved);
                 }}
                   aria-label={copy(`删除 ${row.filename}`, `Delete ${row.filename}`)} title={copy("删除", "Delete")}>
                   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3m-5 4v5m4-5v5" /></svg>
