@@ -122,6 +122,6 @@ export function AccountEntry({ preview }: { preview?: boolean } = {}) {
   const english = useReadingLanguage() === "en";
   const pathname = usePathname();
   return <Link className="account-entry" href={preview && pathname === "/books" ? "/account?return=books" : "/account"} prefetch={false} aria-label={snapshot?.user ? undefined : (english ? "Sign in" : "登录")} title={snapshot?.user ? undefined : (english ? "Sign in" : "登录")} style={snapshot?.user ? undefined : { border: "none", background: "transparent", padding: "4px", display: "inline-flex", alignItems: "center" }}>
-    {snapshot?.user ? (english ? "Account" : "账号") : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>}
+    {snapshot?.user ? (english ? "Account" : "账号") : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>}
   </Link>;
 }
